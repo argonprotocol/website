@@ -57,7 +57,7 @@ export default async function run() {
     NetworkConfig.setNetwork(chain);
     const networkConfig = NetworkConfig.get();
     const mainchainClients = new MainchainClients(networkConfig.archiveUrl);
-    const api = await mainchainClients.archiveClientPromise;
+    const api = await withProgress(`${chain}: connect to archive RPC`, () => mainchainClients.archiveClientPromise);
     const currency = new Currency(mainchainClients);
     const mining = new Mining(mainchainClients);
 
@@ -97,10 +97,10 @@ export default async function run() {
     };
     const micronotsInCirculation = await currency.fetchMicronotsInCirculation();
 
-    const priceIndexModel = await currency.fetchPriceIndex(api);
+    const priceIndexModel = await withProgress(`${chain}: fetch price index`, () => currency.fetchPriceIndex(api));
 
-    const [miningTDR, miningAPR, miningStats] = await fetchMiningStats(chain, currency);
-    const [vaultingAPR, bondsAPR, vaultingStats] = await fetchVaultingStats(chain, currency);
+    const [miningTDR, miningAPR, miningStats] = await withProgress(`${chain}: fetch mining stats`, () => fetchMiningStats(chain, currency));
+    const [vaultingAPR, bondsAPR, vaultingStats] = await withProgress(`${chain}: fetch vaulting stats`, () => fetchVaultingStats(chain, currency));
 
     const data: IBasicsRecord = {
       lastUpdatedAt: dayjs.utc().toISOString(),
@@ -115,7 +115,7 @@ export default async function run() {
       usdTargetForArgon: (priceIndexModel.argonUsdTargetPrice || BigNumber(0)).toNumber() || 1,
       usdForArgonot: (priceIndexModel.argonotUsdPrice || BigNumber(0)).toNumber() || 1,
       usdForBtc: (priceIndexModel.btcUsdPrice || BigNumber(0)).toNumber() || 80_000,
-      totalMarketValueUsd: await loadTotalEconomicValue(currency),
+      totalMarketValueUsd: await withProgress(`${chain}: load total economic value`, () => loadTotalEconomicValue(currency)),
       restabilizationLeverage: calculateRestabilizationLeverage({
         argonBurnCapacity: vaultingStats.argonBurnCapacity,
         microgonsInCirculation: microgonsInCirculation.total,
@@ -130,11 +130,30 @@ export default async function run() {
     };
 
     Fs.writeFileSync(filePath, JsonExt.stringify(data, 2));
-    console.log(`Successfully saved Argon Basic Data`);
+    console.log(`Successfully saved Argon Basic Data for ${chain} to ${filePath}`);
   }
 }
 
 // FUNCTIONS
+
+async function withProgress<T>(label: string, task: () => Promise<T>): Promise<T> {
+  const startedAt = Date.now();
+  console.log(`[update-data] Starting ${label}`);
+  const timer = setInterval(() => {
+    console.log(`[update-data] Still waiting for ${label} (${((Date.now() - startedAt) / 1_000).toFixed(1)}s elapsed)`);
+  }, 10_000).unref();
+
+  try {
+    const result = await task();
+    console.log(`[update-data] Completed ${label} in ${((Date.now() - startedAt) / 1_000).toFixed(1)}s`);
+    return result;
+  } catch (error) {
+    console.error(`[update-data] Failed ${label} after ${((Date.now() - startedAt) / 1_000).toFixed(1)}s`, error);
+    throw error;
+  } finally {
+    clearInterval(timer);
+  }
+}
 
 async function loadTotalEconomicValue(currency: Currency): Promise<number> {
   await currency.load();
@@ -152,10 +171,10 @@ async function fetchMiningStats(chain: 'testnet' | 'mainnet', currency: Currency
   const mainchainClients = getMainchainClients(chain);
   const mining = new Mining(mainchainClients);
   const miningStats = new GlobalMiningStats(mining, currency);
-  await miningStats.load();
+  await withProgress(`${chain}: miningStats.load (currency rates, price subscription, and mining cohorts)`, () => miningStats.load());
   const [currentMicronotsForBid, nextEpochSeatCount] = await Promise.all([
-    mining.fetchCurrentMicronotsForBid(),
-    mining.getNextEpochMaxMiners(),
+    withProgress(`${chain}: fetch current bid`, () => mining.fetchCurrentMicronotsForBid()),
+    withProgress(`${chain}: fetch next epoch seat count`, () => mining.getNextEpochMaxMiners()),
   ]);
 
   return [miningStats.activeTDR, miningStats.activeAPR, {
@@ -174,7 +193,7 @@ async function fetchVaultingStats(chain: 'testnet' | 'mainnet', currency: Curren
   const miningFrames = getMiningFrames(chain);
   const vaults = new Vaults(chain, currency, miningFrames, mainchainClients);
   const vaultingStats = new GlobalVaultingStats(vaults, currency);
-  await vaultingStats.load();
+  await withProgress(`${chain}: vaultingStats.load (vault history, currency rates, and vault totals)`, () => vaultingStats.load());
   const bitcoinTxnCount = Object.values(vaults.stats?.vaultsById ?? {}).reduce((total, vaultStats) => {
     const frameCount = vaultStats.changesByFrame.reduce((sum, frame) => sum + frame.bitcoinLocksCreated, 0);
     return total + vaultStats.baseline.bitcoinLocks + frameCount;
