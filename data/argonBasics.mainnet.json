@@ -1,43 +1,43 @@
 {
-  "lastUpdatedAt": "2026-11-29T07:06:20.700Z",
-  "currentBlockNumber": 1021461,
+  "lastUpdatedAt": "2026-11-29T16:16:54.688Z",
+  "currentBlockNumber": 1022011,
   "activeArgonotStakes": 606453,
-  "treasuryRewardsPoolMicrogons": "841371584387n",
+  "treasuryRewardsPoolMicrogons": "843473060387n",
   "baseMicrogonsMinedPerBlock": "3750000n",
   "baseMicronotsMinedPerBlock": "3750000n",
   "microgonsInCirculation": {
-    "fromBitcoin": "23726812687n",
-    "fromMining": "2893187854962n",
-    "total": "2916914667649n"
+    "fromBitcoin": "21304465321n",
+    "fromMining": "2892814217723n",
+    "total": "2914118683044n"
   },
-  "micronotsInCirculation": "2483737884084n",
-  "usdForArgon": 0.976,
+  "micronotsInCirculation": "2485800384084n",
+  "usdForArgon": 1.011,
   "usdTargetForArgon": 1.068,
   "usdForArgonot": 2.93,
-  "usdForBtc": 59421.499,
-  "totalMarketValueUsd": 10392621.554014668,
-  "restabilizationLeverage": 40.7,
-  "miningTDR": 14.31,
-  "miningAPR": 522.4353016662847,
+  "usdForBtc": 59827.385,
+  "totalMarketValueUsd": 10395678.567850616,
+  "restabilizationLeverage": 41,
+  "miningTDR": 16.85,
+  "miningAPR": 614.8842491770476,
   "vaultingAPR": 1186.4289359198026,
   "bondsAPR": 174.51851963060895,
   "bitcoinAPR": 115.42,
   "mining": {
-    "activeSeatCount": 223,
-    "nextEpochSeatCount": 166,
-    "activeBidCostsUsd": 155696.16021718862,
-    "activeBlockRewardsUsd": 217190.93212108137,
-    "currentMicronotsForBid": "366836578n",
+    "activeSeatCount": 222,
+    "nextEpochSeatCount": 165,
+    "activeBidCostsUsd": 147466.36064887448,
+    "activeBlockRewardsUsd": 216338.08449487307,
+    "currentMicronotsForBid": "368432291n",
     "baseMicrogonRewardsPerBlock": "3749999n",
     "baseMicronotRewardsPerBlock": "3749999n"
   },
   "vaulting": {
     "count": 54,
     "eligibleBondCapital": 457248,
-    "valueInVaults": 316142.86744189274,
+    "valueInVaults": 318302.32094060956,
     "bitcoinLocked": 5.32034153,
     "bitcoinTxnCount": 232,
     "epochEarnings": 167053.42769902459,
-    "argonBurnCapacity": 118587592.26324652
+    "argonBurnCapacity": 119397619.68246178
   }
 }
