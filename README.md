@@ -7,6 +7,33 @@ network data and Substack updates, builds the site, and publishes `dist-producti
 through `build/deploy.mjs`. The live DigitalOcean app specification is managed
 outside this repository.
 
+## Scheduled production workflow
+
+Each run refreshes network data once, refreshes Substack once, builds all public
+pages once, then publishes the completed build. The commands run in this order:
+
+```sh
+yarn update-data:local
+yarn update-data:substack
+yarn predeploy:production
+yarn publish:production
+```
+
+`publish:production` only publishes the existing `dist-production` directory.
+Run it after a successful production build. The workflow stops before publishing
+if a data command or the build fails. The Substack generator can use its existing
+feed if its refresh fails, as before.
+
+The workflow caches downloaded Yarn packages for both repositories, keyed by
+their lockfiles and Yarn settings. It still installs dependencies and generates
+the Apps runtime client on every run. A cache miss downloads the required
+packages normally. Full builds keep documentation calculators and shared assets
+consistent with the latest network snapshot.
+
+The existing `deploy:production` and `deploy:staging` commands retain their
+refresh, build, and publish behavior for manual use. The workflow uses the
+separate commands above so it does not refresh network data twice.
+
 ## Generated page HTML
 
 Every production and staging build renders the existing Vue public pages into

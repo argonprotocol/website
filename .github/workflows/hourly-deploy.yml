@@ -39,6 +39,23 @@ jobs:
           corepack enable
           corepack prepare yarn@4.9.1 --activate
 
+      - name: Find Yarn download caches
+        id: yarn-cache
+        run: |
+          website_yarn_cache="$(cd website && yarn config get cacheFolder)"
+          apps_yarn_cache="$(cd apps && yarn config get cacheFolder)"
+          printf 'website=%s\napps=%s\n' "$website_yarn_cache" "$apps_yarn_cache" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Yarn downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ steps.yarn-cache.outputs.website }}
+            ${{ steps.yarn-cache.outputs.apps }}
+          key: ${{ runner.os }}-node24-yarn-downloads-v1-${{ hashFiles('website/yarn.lock', 'apps/yarn.lock', 'website/.yarnrc.yml', 'apps/.yarnrc.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-node24-yarn-downloads-v1-
+
       - name: Install deps
         run: yarn install
         working-directory: website
@@ -71,6 +88,10 @@ jobs:
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         working-directory: website
 
-      - name: Deploy production
-        run: yarn deploy:production
+      - name: Build production
+        run: yarn predeploy:production
+        working-directory: website
+
+      - name: Publish production build
+        run: yarn publish:production
         working-directory: website
