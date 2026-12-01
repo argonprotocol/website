@@ -1,55 +1,96 @@
 # Argon website
 
-The production workflow in `.github/workflows/hourly-deploy.yml` refreshes data,
-builds the site, and publishes `dist-production` to the `deployed-production`
-branch through `build/deploy.mjs`. DigitalOcean App Platform serves the published
-files. Its live app specification is managed outside this repository.
+DigitalOcean App Platform serves the static files published to the
+`deployed-production` branch. The workflow in
+`.github/workflows/hourly-deploy.yml` currently runs every 15 minutes. It refreshes
+network data and Substack updates, builds the site, and publishes `dist-production`
+through `build/deploy.mjs`. The live DigitalOcean app specification is managed
+outside this repository.
 
-## The Better Stablecoin explainer
+## Generated page HTML
 
-Vite prerenders the existing `/why-its-better` Vue route into
-`why-its-better/index.html` on every build. The HTML includes the existing page
-content, its styles, and its title, description, and canonical URL. Vue hydrates
-this HTML and starts the existing scroll animations. The route does not need
-network data, so a failed network-basics request cannot hide its content.
+Every production and staging build renders the existing Vue public pages into
+`<path>/index.html`. The route list comes from `src/routes.ts`, the active docs
+table of contents, and `public/data/updates.json`. No separate landing pages or
+manual article list are needed. Missing article content, duplicate routes, and
+unsafe article IDs fail the build.
 
-The production host must also have the two rules in
-`.do/explainer-ingress.json`. This file is an **app specification fragment**.
-It is not a complete specification, and committing it does not change the host.
-When preparing deployment:
+The initial HTML includes each page's heading, copy, styles, title, description,
+and canonical tag. Vue hydrates it to enable navigation, calculators, charts, and
+the explainer's existing animations. Network statistics and articles start from
+the data included in that build. Browser requests refresh them when available;
+failed requests leave the bundled content readable. Download links and other
+external services still need their normal requests.
 
-1. Export the current DigitalOcean app specification.
-2. Replace `website` in the fragment with the existing static-site component's
-   name if it differs.
-3. Add the fragment's two rules to the existing `ingress.rules`, ahead of the
-   general `/` rule. Keep the other routes and app settings.
-4. Keep the existing error-document behavior. Do not set
-   `catchall_document: index.html`, because unknown URLs must keep HTTP 404.
-5. Review the resulting specification and apply it with the planned deployment.
+When `fetchSubstackUpdates.ts` adds an article before the build, the build creates
+its full HTML, metadata, and article links automatically. Publishing those files
+makes the new URL available without a DigitalOcean rule change or API token.
+Article canonical tags continue to point to their original Substack URLs.
+Removed articles disappear from the next build and deployment.
 
-The exact `/why-its-better` rule internally rewrites to the generated HTML.
-The exact `/why-its-better/` rule returns HTTP 301 to `/why-its-better`.
-Neither rule matches unknown paths or changes `/trade/`.
+## URL and indexing policy
+
+Internal links and self-referencing canonical tags use URLs without a trailing
+slash, except the homepage. Static directory indexes serve both slash forms.
+For example, `/docs/system-design` and `/docs/system-design/` serve the same HTML
+with canonical `https://argon.network/docs/system-design`. A canonical tag tells
+search engines which URL to prefer; it does not redirect visitors or guarantee
+which URL a search engine will select. Existing docs overview aliases identify
+their primary document as canonical.
+
+The explainer has its own fixed host rules: `/why-its-better` returns its generated
+HTML, and `/why-its-better/` returns HTTP 301 to that canonical URL. Its title is
+`The Better Stablecoin | Argon`. The legacy `/secret-plan` URL, with either slash
+form, redirects to `/launch-plan`.
+
+`/trade` remains a client-rendered page with `noindex, nofollow` in its initial
+HTML. Unknown URLs return HTTP 404 with a generated, noindex `404.html` page.
+Do not set `catchall_document: index.html`, which would return 200 for unknown URLs.
+
+Private `/invite/:inviteEnvelope` URLs are not a finite public page list and
+cannot be prerendered. They retain their client-rendered invite interface and
+noindex status, but direct visits still receive HTTP 404 under this static-host
+policy. Giving arbitrary invite URLs HTTP 200 would require a separate hosting
+rule or an edge/server handler. This change does not add one.
+
+## DigitalOcean configuration for deployment review
+
+`.do/website.proposed.yaml` is a complete proposed specification based on the
+saved production app specification inspected in the control panel on November 20,
+2026. The app is
+named `website`; its existing static component is named `website-staging` and
+pulls the `deployed-production` branch. The proposal preserves those names,
+domains, and other settings. It changes only:
+
+- Four exact ingress rules ahead of the existing `/` rule: the explainer rewrite
+  and redirect, and both legacy launch-plan redirects.
+- The static site's `error_document` from `index.html` to the generated `404.html`.
+
+`.do/site-ingress.json` contains the same four rules for the local verifier.
+Neither file updates DigitalOcean when committed. At deployment, export the live
+specification again, compare it with the proposal, and review any intervening
+changes before applying it. Publish the generated files before changing the error
+document. No Node service, global fallback, or CI update of DigitalOcean is needed.
 
 DigitalOcean documents these fields in its
 [app specification reference](https://docs.digitalocean.com/products/app-platform/reference/app-spec/#ingress)
-and explains the control-panel options in
-[URL rewrites and redirects](https://docs.digitalocean.com/products/app-platform/how-to/url-rewrites/).
+and [rewrite and redirect guide](https://docs.digitalocean.com/products/app-platform/how-to/url-rewrites/).
 
 ## Verify the production build
 
 Run `yarn build:production`, then `yarn verify:production`.
-The verifier serves the built files locally with the exact rules from the
-DigitalOcean fragment. It checks direct GETs, the permanent redirect, the
-prerendered copy and metadata without JavaScript, stylesheet availability,
-unknown-URL 404s, and the trade page's `noindex` directive. This is a local check
-of the production output and proposed host rules; it does not deploy or prove
-that the live DigitalOcean specification has been updated.
+The verifier serves the output locally using the proposed exact ingress rules
+and static directory indexes. It checks every generated route and both slash
+forms, initial HTML and full article bodies without JavaScript, metadata,
+local styles and images, fixed redirects, unknown-URL 404s, and `/trade/` noindex.
+It does not deploy or prove the live DigitalOcean settings have changed.
 
-For browser checks, run `yarn preview:production`, open the printed local URL,
-and follow the homepage's explainer link. Refresh the explainer and test with
-`/data/argonBasics.mainnet.json` blocked. Its heading and copy must remain
-readable. Check back/forward navigation and the page title as well.
+For browser checks, run `yarn preview:production` and open the printed URL.
+Follow the homepage's explainer link, refresh it, and check its animations.
+Check docs, calculator controls, article navigation, and page metadata as well.
+Use `yarn preview:production dist-production --fail-data` to return 503 for data
+requests and verify that bundled content stays readable. Globe data will also
+fail in this mode.
 
-After deployment, repeat the HTTP checks against `https://argon.network`, then
-inspect the canonical URL in Google Search Console and request indexing.
+After deployment, repeat HTTP checks against `https://argon.network`, inspect
+the explainer's canonical URL in Google Search Console, and request indexing.

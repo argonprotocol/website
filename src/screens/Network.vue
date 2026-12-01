@@ -22,12 +22,12 @@
           :class="isLastBlockProgressHidden ? 'opacity-0' : 'opacity-100'"
           :style="{ width: `${lastBlockProgressPct}%` }"
         />
-        <div class="grow flex flex-row items-center justify-center sm:justify-start gap-x-2 text-center sm:text-left">
+        <h1 class="grow flex flex-row items-center justify-center sm:justify-start gap-x-2 text-center sm:text-left">
           <div NetworkStatusWrapper class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0">
             <div NetworkStatus />
           </div>
-          LIVE ON THE MAINNET
-        </div>
+          {{ chainName === NetworkName.mainnet ? 'LIVE ON THE MAINNET' : 'LIVE ON THE TESTNET' }}
+        </h1>
         <div class="text-center sm:text-right text-sm sm:text-md opacity-70 italic">
           LAST BLOCK WAS MINED
           <CountupClock
@@ -301,8 +301,9 @@ import dayjs from "dayjs";
 import numeral, { microgonToArgonNm, micronotToArgonotNm } from '@/lib/numeral';
 import MainLayout from "@/navigation/MainLayout.vue";
 import Data, { NetworkName } from "@/lib/Data";
-import {defaultBasicsRecord, type IBasicsRecord} from "@/interfaces/IBasicsRecord";
-import router from "@/router";
+import { type IBasicsRecord } from "@/interfaces/IBasicsRecord";
+import { useRouter } from 'vue-router';
+import { getPageSnapshot } from '@/lib/PageSnapshot';
 import CountupClock from "@/components/CountupClock.vue";
 import EthereumIcon from '../assets/chains/ethereum.svg?component';
 import SolanaIcon from '../assets/chains/solana.svg?component';
@@ -310,10 +311,11 @@ import BaseIcon from '../assets/chains/base.svg?component';
 import CopyToClipboard from "@/components/CopyToClipboard.vue";
 import CopyIcon from '../assets/copy.svg?component';
 
+const router = useRouter();
 const chainName = Vue.ref<NetworkName>(extractChainName(router.currentRoute.value.path));
-const data = Vue.ref<IBasicsRecord>(defaultBasicsRecord);
+const data = Vue.ref<IBasicsRecord>(Data.snapshot(chainName.value));
 
-const lastBlockAt = Vue.ref(dayjs().startOf('minute'));
+const lastBlockAt = Vue.ref(dayjs(getPageSnapshot()?.renderedAt).startOf('minute'));
 const lastBlockSecondsElapsed = Vue.ref(0);
 const isLastBlockProgressHidden = Vue.ref(false);
 let minuteTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -463,7 +465,7 @@ function shortenAddress(address: string): string {
 }
 
 async function loadData() {
-  data.value = await Data.fetchBasics();
+  data.value = await Data.fetchNetworkBasics(chainName.value);
 }
 
 Vue.watch(() => router.currentRoute, async () => {

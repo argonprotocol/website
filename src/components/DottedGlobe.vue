@@ -42,7 +42,7 @@ function toRad(deg: number) {
   return deg * Math.PI / 180
 }
 
-fetch('/data/dottedGlobeLandDots.json')
+if (!import.meta.env.SSR) fetch('/data/dottedGlobeLandDots.json')
     .then(response => response.json())
     .then((generatedDots: Dot[]) => {
       rawDots.value = generatedDots

@@ -1,3 +1,7 @@
+import { shallowRef } from 'vue';
+import bundledFeed from '../../public/data/updates.json';
+import { articlePath } from './sitePaths';
+
 export interface UpdateArticle {
   id: string;
   title: string;
@@ -11,7 +15,7 @@ export interface UpdateArticle {
 }
 
 export function updatePath(article: Pick<UpdateArticle, 'id'>): string {
-  return `/updates/${encodeURIComponent(article.id)}`;
+  return articlePath(article.id);
 }
 
 export interface UpdatesFeed {
@@ -22,16 +26,12 @@ export interface UpdatesFeed {
   items: UpdateArticle[];
 }
 
+export const updatesFeed = shallowRef<UpdatesFeed>(bundledFeed);
+
 export async function loadUpdates(): Promise<UpdatesFeed> {
   const response = await fetch('/data/updates.json');
   if (!response.ok) throw new Error(`Updates request failed with status ${response.status}`);
-  return response.json() as Promise<UpdatesFeed>;
-}
-
-export function formatUpdateDate(value: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(value));
+  const feed = await response.json() as UpdatesFeed;
+  updatesFeed.value = feed;
+  return feed;
 }

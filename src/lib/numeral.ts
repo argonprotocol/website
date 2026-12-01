@@ -1,4 +1,4 @@
-import numeralOriginal, { Numeral } from 'numeral';
+import numeralOriginal, { type Numeral } from 'numeral';
 import BigNumber from 'bignumber.js';
 import { microgonToArgon, micronotToArgonot } from './currencyUtils';
 import Data from './Data';
@@ -13,7 +13,7 @@ declare module 'numeral' {
   }
 }
 
-export { Numeral } from 'numeral';
+export type { Numeral } from 'numeral';
 
 type ICondition = boolean | string | ((value: number) => boolean);
 

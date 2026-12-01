@@ -1,0 +1,68 @@
+import type { RouteRecordRaw } from 'vue-router';
+
+export const siteRoutes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    component: () => import('@/screens/Home.vue')
+  },
+  {
+    path: '/trade',
+    meta: { skipNetworkData: true },
+    component: () => import('@/screens/trade/Index.vue'),
+  },
+  {
+    path: '/desktop-app',
+    component: () => import('@/screens/desktop-app/Index.vue')
+  },
+  {
+    path: '/invite/:inviteEnvelope',
+    beforeEnter(to) {
+      const inviteEnvelope = to.params.inviteEnvelope;
+      if (
+        typeof inviteEnvelope !== 'string' ||
+        inviteEnvelope.length > 1024 ||
+        !/^[A-Za-z0-9_.:-]+$/.test(inviteEnvelope)
+      ) {
+        return '/invalid-invite';
+      }
+    },
+    component: () => import('@/screens/Invite.vue')
+  },
+  {
+    path: '/launch-plan',
+    component: () => import('@/screens/launch-plan/Index.vue')
+  },
+  {
+    path: '/updates',
+    component: () => import('@/screens/updates/Index.vue')
+  },
+  {
+    path: '/updates/:slug',
+    component: () => import('@/screens/updates/Article.vue')
+  },
+  {
+    path: '/secret-plan',
+    redirect: '/launch-plan'
+  },
+  {
+    path: '/docs/:id?/:subId?',
+    component: () => import('@/screens/docs/DocLoader.vue')
+  },
+  {
+    path: '/mainnet',
+    component: () => import('@/screens/Network.vue')
+  },
+  {
+    path: '/testnet',
+    component: () => import('@/screens/Network.vue')
+  },
+  {
+    path: '/why-its-better',
+    meta: { skipNetworkData: true },
+    component: () => import('@/screens/why-its-better/Index.vue')
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    component: () => import('@/screens/NotFound.vue')
+  },
+];

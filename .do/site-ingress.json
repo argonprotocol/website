@@ -8,9 +8,17 @@
       {
         "match": { "path": { "exact": "/why-its-better" } },
         "component": {
-          "name": "website",
+          "name": "website-staging",
           "rewrite": "/why-its-better/index.html"
         }
+      },
+      {
+        "match": { "path": { "exact": "/secret-plan" } },
+        "redirect": { "uri": "/launch-plan", "redirect_code": 301 }
+      },
+      {
+        "match": { "path": { "exact": "/secret-plan/" } },
+        "redirect": { "uri": "/launch-plan", "redirect_code": 301 }
       }
     ]
   }

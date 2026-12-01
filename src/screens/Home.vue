@@ -6,9 +6,9 @@
     <main class="flex flex-col items-start min-h-screen border-b border-argon-800 relative z-10">
 
       <div class="grid w-full overflow-hidden lg:grow lg:grid-cols-[minmax(0,50%)_minmax(0,1fr)] lg:grid-rows-[1fr_auto_auto_1fr_auto]">
-        <router-link as="h1" to="/why-its-better" class="order-1 px-5 pt-10 text-center text-argon-100 opacity-80 text-shadow-sm text-shadow-argon-800 font-light text-lg tracking-widest uppercase font-serif hover:text-white/90 md:text-3xl lg:col-start-1 lg:row-start-2 lg:px-10 lg:pt-0 lg:text-left xl:px-14 2xl:px-20">
-          THE BETTER STABLECOIN
-        </router-link>
+        <h1 class="order-1 px-5 pt-10 text-center text-argon-100 opacity-80 text-shadow-sm text-shadow-argon-800 font-light text-lg tracking-widest uppercase font-serif hover:text-white/90 md:text-3xl lg:col-start-1 lg:row-start-2 lg:px-10 lg:pt-0 lg:text-left xl:px-14 2xl:px-20">
+          <router-link to="/why-its-better">THE BETTER STABLECOIN</router-link>
+        </h1>
 
         <div class="order-2 h-80 overflow-hidden w-full relative pointer-events-none md:h-96 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:h-auto lg:min-h-[620px] lg:-left-5 xl:min-h-[700px] 2xl:min-h-[900px]">
           <DottedGlobe
@@ -304,15 +304,10 @@
   </div>
 </template>
 
-<script lang="ts">
-import * as Vue from 'vue';
-import { type IBasicsRecord, defaultBasicsRecord } from "@/interfaces/IBasicsRecord";
-import { ArrowLongRightIcon } from "@heroicons/vue/24/outline";
-
-const data = Vue.ref<IBasicsRecord>(defaultBasicsRecord);
-</script>
-
 <script setup lang="ts">
+import * as Vue from 'vue';
+import { ArrowLongRightIcon } from '@heroicons/vue/24/outline';
+import { getPageSnapshot } from '@/lib/PageSnapshot';
 import LogoSkinny from '../assets/logo-skinny.svg?component';
 import { ChevronDoubleRightIcon } from '@heroicons/vue/24/outline';
 import OptimismIcon from '../assets/chains/optimism.svg?component';
@@ -334,8 +329,9 @@ import { Download } from '@/lib/Download';
 import dayjs from 'dayjs';
 
 const download = new Download();
+const data = Vue.ref(Data.basics);
 const downloadUrl = Vue.ref('');
-const lastBlockAt = Vue.ref(dayjs().startOf('minute'));
+const lastBlockAt = Vue.ref(dayjs(getPageSnapshot()?.renderedAt).startOf('minute'));
 let minuteTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const minutesElapsed = Vue.computed(() => {
@@ -367,12 +363,13 @@ function scheduleMinuteReset() {
 Vue.onMounted(async () => {
   lastBlockAt.value = dayjs().startOf('minute');
   scheduleMinuteReset();
-  const [basics, _] = await Promise.all([
-    Data.fetchBasics(),
-    download.load(),
-  ]);
-  data.value = basics;
-  downloadUrl.value = download.downloadUrl;
+  data.value = await Data.fetchBasics();
+  try {
+    await download.load();
+    downloadUrl.value = download.downloadUrl;
+  } catch {
+    downloadUrl.value = '/desktop-app';
+  }
 });
 
 Vue.onBeforeUnmount(() => {

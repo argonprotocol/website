@@ -73,10 +73,10 @@ describe('explainer availability and page metadata', () => {
       .toContain('inflation');
   });
 
-  it('stays readable after a network-basics failure and updates metadata during navigation', async () => {
+  it('renders page content without a network-data gate and updates metadata during navigation', async () => {
     const router = await openPage('/');
-    expect(Data.load).toHaveBeenCalledOnce();
-    expect(wrapper?.text()).toContain('Unable to load the latest network data.');
+    expect(Data.load).not.toHaveBeenCalled();
+    expect(wrapper?.find('h1').text()).toBe('Home');
 
     await router.push('/why-its-better');
     await flushPromises();
@@ -96,8 +96,8 @@ describe('explainer availability and page metadata', () => {
 
     await router.push('/');
     await flushPromises();
-    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
-    expect(document.head.querySelector('meta[name="description"]')).toBeNull();
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://argon.network/');
+    expect(document.head.querySelector('meta[name="description"]')).not.toBeNull();
     expect(document.title).toBe('Argon - The Better Stablecoin');
   });
 });

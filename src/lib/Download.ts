@@ -16,6 +16,7 @@ export class Download {
   public isLoaded = false;
 
   public get currentOsName(): OsName {
+    if (typeof navigator === 'undefined') return OsName.unknown;
     const platform = navigator.platform.toLowerCase();
     const userAgent = navigator.userAgent.toLowerCase();
 
