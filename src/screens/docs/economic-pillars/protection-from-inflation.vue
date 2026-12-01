@@ -257,6 +257,7 @@ import BigNumber from 'bignumber.js';
 import TimeChart from '../../../components/TimeChart.vue';
 import ArgonStableChart from '@/components/ArgonStableChart.vue';
 import type { IConsumerPriceIndexRecord } from '@/interfaces/IConsumerPriceIndexRecord';
+import cpiSnapshot from '../../../../public/data/consumerPriceIndex.json';
 import { PopoverRoot, PopoverAnchor, PopoverPortal, PopoverArrow, PopoverContent  } from 'reka-ui';
 import DocHeader from "@/screens/docs/DocHeader.vue";
 import DocContent from "@/screens/docs/DocContent.vue";
@@ -312,21 +313,18 @@ function scheduleCoordinateUpdate() {
   coordinateFrame = requestAnimationFrame(updateCoordinates);
 }
 
-fetch('/data/consumerPriceIndex.json').then(response => response.json()).then(async (data: IConsumerPriceIndexRecord[]) => {
-  inflationPoints.value = data.map(item => ({
-    x: `${item.year}-01-01`,
-    y: item.cpi,
-  }));
+const data: IConsumerPriceIndexRecord[] = cpiSnapshot;
+inflationPoints.value = data.map(item => ({
+  x: `${item.year}-01-01`,
+  y: item.cpi,
+}));
 
-  const baseEntry = data[0];
-  devaluationPoints.value = data.map(item => ({
-    x: `${item.year}-01-01`,
-    y: (baseEntry.cpi / item.cpi) * 100,
-  }));
+const baseEntry = data[0];
+devaluationPoints.value = data.map(item => ({
+  x: `${item.year}-01-01`,
+  y: (baseEntry.cpi / item.cpi) * 100,
+}));
 
-  await Vue.nextTick();
-  scheduleCoordinateUpdate();
-});
 
 Vue.onMounted(() => {
   resizeObserver = new ResizeObserver(scheduleCoordinateUpdate);

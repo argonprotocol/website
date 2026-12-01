@@ -132,6 +132,26 @@ describe('fetchSubstackUpdates', () => {
       join(directory, 'missing.json'),
     )).rejects.toThrow('network unavailable');
   });
+
+  it.each(['json', 'text', 'empty', 'unreadable'])(
+    'includes the HTTP status, request path, and available %s error details', async format => {
+      const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
+      temporaryDirectories.push(directory);
+      const details = format === 'json'
+        ? JSON.stringify({ errors: [{ location: 'query', param: 'offset', value: '0', msg: 'Invalid value' }] })
+        : format === 'text' ? 'Invalid archive request' : '';
+      const response = new Response(details, { status: 400, statusText: 'Bad Request' });
+      if (format === 'unreadable') {
+        vi.spyOn(response, 'text').mockRejectedValue(new Error('Body unavailable'));
+      }
+      vi.stubGlobal('fetch', vi.fn(async (url: URL) => {
+        return url.pathname === '/feed' ? new Response(archiveRss) : response;
+      }));
+
+      await expect(fetchSubstackUpdates('https://example.com/feed', join(directory, 'updates.json')))
+        .rejects.toThrow(`Substack request failed with 400 Bad Request (/api/v1/archive)${details ? `: ${details}` : ''}`);
+    },
+  );
 });
 
 const archiveRss = `<rss><channel><title>Argon Network</title>
@@ -145,16 +165,23 @@ function mockArchive(failure?: string) {
     const url = new URL(input);
     if (url.pathname === '/feed') return new Response(archiveRss);
     if (url.pathname === '/api/v1/archive') {
-      const offset = Number(url.searchParams.get('offset'));
-      if (offset && failure === 'archive') return new Response('', { status: 503 });
-      if (offset && failure === 'malformed') return Response.json({ error: 'bad response' });
-      if (offset && failure === 'repeated') {
-        return Response.json(Array.from({ length: 20 }, (_, i) => ({ slug: `post-${i}` })));
+      const cursor = url.searchParams.get('cursor');
+      if (url.searchParams.has('offset')) return new Response('', { status: 400 });
+      if (cursor && failure === 'archive') return new Response('', { status: 503 });
+      if (cursor && failure === 'malformed') return Response.json({ error: 'bad response' });
+      if (cursor && failure === 'repeated') {
+        return Response.json({
+          posts: Array.from({ length: 20 }, (_, i) => ({ slug: `post-${i}` })),
+          nextCursor: 'another-page',
+        });
       }
-      const slugs = offset === 0
+      const slugs = !cursor
         ? Array.from({ length: 20 }, (_, i) => `post-${i}`)
-        : offset === 20 ? ['post-19', 'argon-is-live'] : [];
-      return Response.json(slugs.map(slug => ({ slug })));
+        : cursor === 'next+page/==' ? ['post-19', 'argon-is-live'] : [];
+      return Response.json({
+        posts: slugs.map(slug => ({ slug })),
+        nextCursor: !cursor || failure === 'repeated cursor' ? 'next+page/==' : null,
+      });
     }
     const slug = url.pathname.split('/').at(-1);
     if (slug === 'argon-is-live' && failure === 'article') return new Response('', { status: 404 });
@@ -205,9 +232,10 @@ describe('Substack archive refresh', () => {
       const fetch = vi.fn(async (input: URL) => {
         if (input.pathname === '/feed') return new Response(archiveRss);
         if (input.pathname === '/api/v1/archive') {
-          return Response.json(Number(input.searchParams.get('offset')) ? [] : [{
-            ...post, wordcount: secondRun && change === 'missing metadata' ? undefined : post.wordcount,
-          }]);
+          return Response.json({
+            posts: [{ ...post, wordcount: secondRun && change === 'missing metadata' ? undefined : post.wordcount }],
+            nextCursor: null,
+          });
         }
         return Response.json(post);
       });
@@ -338,13 +366,59 @@ describe('Substack archive refresh', () => {
       imageUrl: 'https://example.com/image.png', contentHtml: '<p>Full article</p>',
     });
     const urls = fetch.mock.calls.map(([url]) => new URL(url));
-    expect(urls.filter(url => url.pathname === '/api/v1/archive')
-      .map(url => url.searchParams.get('offset'))).toEqual(['0', '20', '22']);
+    const archiveUrls = urls.filter(url => url.pathname === '/api/v1/archive');
+    expect(archiveUrls.map(url => url.searchParams.get('cursor'))).toEqual([null, 'next+page/==']);
+    expect(archiveUrls.every(url => !url.searchParams.has('offset'))).toBe(true);
     expect(urls.filter(url => url.pathname === '/api/v1/posts/post-19')).toHaveLength(1);
     expect(JSON.parse(await readFile(outputPath, 'utf8'))).toEqual(feed);
   });
 
-  it.each(['archive', 'article', 'malformed', 'repeated', 'content'])(
+  it.each([null, undefined, ''])('stops after a full final page with nextCursor=%s', async nextCursor => {
+    const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
+    temporaryDirectories.push(directory);
+    const archiveFetch = mockArchive();
+    const fetch = vi.fn(async (url: URL) => {
+      const response = await archiveFetch(url);
+      if (url.pathname !== '/api/v1/archive') return response;
+      const page = await response.json();
+      return Response.json({ posts: page.posts, nextCursor });
+    });
+    vi.stubGlobal('fetch', fetch);
+
+    const feed = await fetchSubstackUpdates('https://example.com/feed', join(directory, 'updates.json'));
+    expect(feed.items).toHaveLength(20);
+    expect(fetch.mock.calls.filter(([url]) => url.pathname === '/api/v1/archive')).toHaveLength(1);
+  });
+
+  it.each([
+    { name: 'null', page: null, error: 'Invalid Substack archive response.' },
+    { name: 'an array', page: [], error: 'Invalid Substack archive response.' },
+    { name: 'invalid posts', page: { posts: {} }, error: 'Invalid Substack archive response.' },
+    { name: 'an invalid cursor', page: { posts: [], nextCursor: 20 }, error: 'Invalid Substack archive cursor.' },
+    { name: 'a missing slug', page: { posts: [{}] }, error: 'Substack archive post is missing its slug.' },
+    { name: 'an empty continuation page', page: { posts: [], nextCursor: 'next' }, error: 'Substack archive pagination made no progress.' },
+    { name: 'an empty archive', page: { posts: [], nextCursor: null }, error: 'Substack archive did not contain any articles.' },
+  ])('keeps saved data when the archive response is $name', async ({ page, error }) => {
+    const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
+    temporaryDirectories.push(directory);
+    const outputPath = join(directory, 'updates.json');
+    const existing = { publication: 'Argon Network', items: [{ id: 'saved' }] };
+    const saved = JSON.stringify(existing);
+    await writeFile(outputPath, saved);
+    vi.stubGlobal('fetch', vi.fn(async (url: URL) => {
+      return url.pathname === '/feed' ? new Response(archiveRss) : Response.json(page);
+    }));
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    await expect(fetchSubstackUpdates('https://example.com/feed', outputPath)).resolves.toEqual(existing);
+    expect(await readFile(outputPath, 'utf8')).toBe(saved);
+    expect(warning).toHaveBeenCalledWith(
+      expect.stringContaining('keeping existing data'),
+      expect.objectContaining({ message: error }),
+    );
+  });
+
+  it.each(['archive', 'article', 'malformed', 'repeated', 'repeated cursor', 'content'])(
     'leaves the saved file untouched on %s failure', async failure => {
       const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
       temporaryDirectories.push(directory);

@@ -676,6 +676,7 @@ Vue.watchEffect(() => {
 });
 
 async function loadData() {
+  await Data.fetchBasics();
   argonotsBid.value = micronotToArgonot(data.value.mining.currentMicronotsForBid);
   seatCount.value = data.value.mining.nextEpochSeatCount;
   resetCustomArgonotPrice();

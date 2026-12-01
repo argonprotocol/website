@@ -20,7 +20,7 @@
           <h1 class="mt-1 font-serif text-4xl leading-tight text-black md:text-6xl">{{ article.title }}</h1>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm mt-5 uppercase tracking-[0.08em]">
             <span v-if="article.categories[0]" class="text-argon-700">{{ article.categories[0] }}</span>
-            <time class="text-slate-500">{{ formatUpdateDate(article.publishedAt) }}</time>
+            <time class="text-slate-500">{{ new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(article.publishedAt)) }}</time>
             <span v-if="article.author" class="text-slate-500">By {{ article.author }}</span>
           </div>
           <p v-if="article.summary" class="mt-5 text-lg leading-relaxed text-slate-600 md:text-xl">
@@ -75,17 +75,16 @@ import * as Vue from 'vue';
 import { useRoute } from 'vue-router';
 import TopBar from '@/navigation/TopBar.vue';
 import {
-  formatUpdateDate,
   loadUpdates,
   updatePath,
+  updatesFeed,
   type UpdateArticle,
-  type UpdatesFeed,
 } from '@/lib/Updates';
 
 const SUBSTACK_URL = 'https://argonnetwork.substack.com';
 const route = useRoute();
-const feed = Vue.ref<UpdatesFeed>();
-const isLoading = Vue.ref(true);
+const feed = updatesFeed;
+const isLoading = Vue.ref(!feed.value.items.length);
 const error = Vue.ref<unknown>();
 
 const articleIndex = Vue.computed(() =>
@@ -101,34 +100,16 @@ const nextArticle = Vue.computed(() =>
   articleIndex.value >= 0 ? feed.value?.items[articleIndex.value + 1] : undefined,
 );
 
-const originalTitle = document.title;
-let canonicalLink: HTMLLinkElement | undefined;
-
-Vue.watch(article, current => {
-  if (!current) return;
-  document.title = `${current.title} — Argon`;
-  canonicalLink?.remove();
-  canonicalLink = document.createElement('link');
-  canonicalLink.rel = 'canonical';
-  canonicalLink.href = current.url;
-  canonicalLink.dataset.argonUpdateCanonical = 'true';
-  document.head.append(canonicalLink);
-});
-
 Vue.onMounted(async () => {
   try {
     feed.value = await loadUpdates();
   } catch (caught) {
-    error.value = caught;
+    if (!article.value) error.value = caught;
   } finally {
     isLoading.value = false;
   }
 });
 
-Vue.onUnmounted(() => {
-  document.title = originalTitle;
-  canonicalLink?.remove();
-});
 </script>
 
 <style scoped>

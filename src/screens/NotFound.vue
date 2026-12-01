@@ -22,3 +22,7 @@
     </main>
   </MainLayout>
 </template>
+
+<script setup lang="ts">
+import MainLayout from '@/navigation/MainLayout.vue';
+</script>

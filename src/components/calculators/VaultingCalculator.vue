@@ -777,6 +777,9 @@ function resetPercentSharedWithLiquids() {
 }
 
 Vue.onMounted(async () => {
+  await Data.fetchBasics();
+  resetExpectedTDR();
+  resetCustomArgonotPrice();
   isLoaded.value = true;
   await Vue.nextTick();
 

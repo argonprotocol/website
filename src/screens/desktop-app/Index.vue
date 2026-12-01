@@ -104,7 +104,7 @@ import {ArrowDownIcon} from "@heroicons/vue/24/solid";
 import {AppName, Download, OsName} from "@/lib/Download";
 
 const download = new Download();
-const osName = Vue.ref(download.currentOsName);
+const osName = Vue.ref(OsName.unknown);
 
 const downloadUrl = Vue.ref('');
 const currentVersion = Vue.ref('');
@@ -118,7 +118,12 @@ const urls = Vue.ref({
 });
 
 Vue.onMounted(async () => {
-  await download.load();
+  osName.value = download.currentOsName;
+  try {
+    await download.load();
+  } catch {
+    return;
+  }
   currentVersion.value = download.stableVersion;
   downloadUrl.value = download.downloadUrl;
   urls.value = {

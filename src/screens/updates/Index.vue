@@ -28,7 +28,7 @@
             {{ featuredArticle.title }}
           </h2>
           <time class="mt-3 block text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-            {{ formatUpdateDate(featuredArticle.publishedAt) }}
+            {{ new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(featuredArticle.publishedAt)) }}
           </time>
           <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 md:text-lg">
             {{ featuredArticle.summary }}
@@ -63,7 +63,7 @@
               class="group grid gap-3 border-b border-argon-200/60 py-6 no-underline! md:grid-cols-[120px_1fr_auto] md:items-start md:gap-5"
             >
               <time class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                {{ formatUpdateDate(article.publishedAt) }}
+                {{ new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(article.publishedAt)) }}
               </time>
               <div>
                 <h3 class="font-serif text-2xl leading-tight text-slate-900 group-hover:text-argon-800">
@@ -106,11 +106,11 @@
 <script setup lang="ts">
 import * as Vue from 'vue';
 import TopBar from '@/navigation/TopBar.vue';
-import { formatUpdateDate, loadUpdates, updatePath, type UpdatesFeed } from '@/lib/Updates';
+import { loadUpdates, updatePath, updatesFeed } from '@/lib/Updates';
 
 const SUBSTACK_URL = 'https://argonnetwork.substack.com';
-const feed = Vue.ref<UpdatesFeed>();
-const isLoading = Vue.ref(true);
+const feed = updatesFeed;
+const isLoading = Vue.ref(!feed.value.items.length);
 const error = Vue.ref<unknown>();
 const selectedCategory = Vue.ref('all');
 
@@ -128,7 +128,7 @@ Vue.onMounted(async () => {
   try {
     feed.value = await loadUpdates();
   } catch (caught) {
-    error.value = caught;
+    if (!feed.value.items.length) error.value = caught;
   } finally {
     isLoading.value = false;
   }

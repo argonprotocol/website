@@ -13,6 +13,7 @@ import {
   Mining,
   NetworkConfig,
   TreasuryBonds,
+  TreasuryRewards,
   UnitOfMeasurement,
   GlobalVaultingStats
 } from '@argonprotocol/apps-core';
@@ -65,12 +66,10 @@ export default async function run() {
     if (!Number.isSafeInteger(activeArgonotStakes) || activeArgonotStakes < 0) {
       throw new Error(`Invalid active Argonot stake count on ${chain}`);
     }
-    const treasuryReservesAccount = api.consts.treasury.treasuryReservesAccount;
-    if (!treasuryReservesAccount) {
-      throw new Error(`Treasury reserves account is unavailable on ${chain}`);
+    const treasuryRewardsPoolMicrogons = await TreasuryRewards.readOperationalRewardFunds(api);
+    if (treasuryRewardsPoolMicrogons === undefined) {
+      throw new Error(`Treasury reward funds are unavailable on ${chain}`);
     }
-    const treasuryReserves = await api.query.system.account(treasuryReservesAccount.toString());
-    const treasuryRewardsPoolMicrogons = BigInt(treasuryReserves.data.free.toString());
     const currentBlockNumber = await api.query.system.number();
     const currentTick = await mining.fetchCurrentTick(api as any);
     const currentFrameId = (await mining.fetchNextFrameId(api as any)) - 1;

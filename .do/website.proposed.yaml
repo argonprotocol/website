@@ -1,0 +1,57 @@
+alerts:
+- rule: DEPLOYMENT_FAILED
+- rule: DOMAIN_FAILED
+domains:
+- domain: argonprotocol.org
+  type: PRIMARY
+  zone: argonprotocol.org
+- domain: www.argonprotocol.org
+  type: ALIAS
+  zone: argonprotocol.org
+- domain: argon.network
+  type: ALIAS
+  zone: argon.network
+features:
+- buildpack-stack=ubuntu-22
+ingress:
+  rules:
+  - match:
+      path:
+        exact: /why-its-better/
+    redirect:
+      uri: /why-its-better
+      redirect_code: 301
+  - match:
+      path:
+        exact: /why-its-better
+    component:
+      name: website-staging
+      rewrite: /why-its-better/index.html
+  - match:
+      path:
+        exact: /secret-plan
+    redirect:
+      uri: /launch-plan
+      redirect_code: 301
+  - match:
+      path:
+        exact: /secret-plan/
+    redirect:
+      uri: /launch-plan
+      redirect_code: 301
+  - component:
+      name: website-staging
+    match:
+      path:
+        prefix: /
+name: website
+region: nyc
+static_sites:
+- environment_slug: html
+  error_document: 404.html
+  github:
+    branch: deployed-production
+    deploy_on_push: true
+    repo: argonprotocol/website
+  name: website-staging
+  source_dir: /

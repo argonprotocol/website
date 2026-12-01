@@ -229,7 +229,8 @@ async function requestSubstack(url: URL, accept: string, timing: RequestTiming):
       continue;
     }
     if (!response.ok) {
-      throw new Error(`Substack request failed with ${response.status} ${response.statusText}`);
+      const details = (await response.text().catch(() => '')).trim().slice(0, 1_000);
+      throw new Error(`Substack request failed with ${response.status} ${response.statusText} (${url.pathname})${details ? `: ${details}` : ''}`);
     }
     return response;
   }
@@ -237,26 +238,40 @@ async function requestSubstack(url: URL, accept: string, timing: RequestTiming):
 
 async function fetchArchive(feed: SubstackUpdatesFeed, origin: string, timing: RequestTiming, existingItems: SubstackUpdate[]): Promise<SubstackUpdate[]> {
   const posts = new Map<string, ArchivePost>();
-  let offset = 0;
+  const cursors = new Set<string>();
+  let cursor: string | undefined;
   let pageNumber = 1;
   while (true) {
     console.log(`Loading Substack archive page ${pageNumber}…`);
     const url = new URL('/api/v1/archive', origin);
     url.searchParams.set('sort', 'new');
-    url.searchParams.set('offset', String(offset));
+    if (cursor) url.searchParams.set('cursor', cursor);
     url.searchParams.set('limit', '20');
     const page: unknown = await (await requestSubstack(url, 'application/json', timing)).json();
-    if (!Array.isArray(page)) throw new Error('Invalid Substack archive response.');
-    if (!page.length) break;
+    if (!page || typeof page !== 'object' || !('posts' in page) || !Array.isArray(page.posts)) {
+      throw new Error('Invalid Substack archive response.');
+    }
+    const nextCursor = 'nextCursor' in page ? page.nextCursor : undefined;
+    if (nextCursor != null && typeof nextCursor !== 'string') {
+      throw new Error('Invalid Substack archive cursor.');
+    }
+    if (!page.posts.length) {
+      if (nextCursor) throw new Error('Substack archive pagination made no progress.');
+      break;
+    }
     const previousSize = posts.size;
-    for (const post of page) {
+    for (const post of page.posts) {
       if (!post || typeof post.slug !== 'string' || !post.slug) {
         throw new Error('Substack archive post is missing its slug.');
       }
       posts.set(post.slug, post);
     }
-    if (posts.size === previousSize) throw new Error('Substack archive pagination made no progress.');
-    offset += page.length;
+    if (posts.size === previousSize || (nextCursor && cursors.has(nextCursor))) {
+      throw new Error('Substack archive pagination made no progress.');
+    }
+    if (!nextCursor) break;
+    cursors.add(nextCursor);
+    cursor = nextCursor;
     pageNumber++;
   }
   if (!posts.size) {

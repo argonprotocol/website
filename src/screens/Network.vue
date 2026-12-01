@@ -22,12 +22,12 @@
           :class="isLastBlockProgressHidden ? 'opacity-0' : 'opacity-100'"
           :style="{ width: `${lastBlockProgressPct}%` }"
         />
-        <div class="grow flex flex-row items-center justify-center sm:justify-start gap-x-2 text-center sm:text-left">
+        <h1 class="grow flex flex-row items-center justify-center sm:justify-start gap-x-2 text-center sm:text-left">
           <div NetworkStatusWrapper class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0">
             <div NetworkStatus />
           </div>
-          LIVE ON THE MAINNET
-        </div>
+          {{ chainName === NetworkName.mainnet ? 'LIVE ON THE MAINNET' : 'LIVE ON THE TESTNET' }}
+        </h1>
         <div class="text-center sm:text-right text-sm sm:text-md opacity-70 italic">
           LAST BLOCK WAS MINED
           <CountupClock
@@ -87,19 +87,19 @@
                   <tr v-if="token.pool" class="opacity-70">
                     <td ChainIcon style="border-top-style: hidden"></td>
                     <td TokenName>
-                      <div>{{ token.pool.pair }} Uniswap V3 Pool ({{ token.pool.fee }})</div>
+                      <div>{{ token.pool.pair }} {{ token.pool.version }} Pool ({{ token.pool.fee }})</div>
                     </td>
                     <td AddressToCopy>
                       <CopyToClipboard :content="token.pool.address">
                         <div class="flex min-w-0 flex-row items-center cursor-pointer">
                           <span class="min-w-0 font-mono lg:hidden">{{ shortenAddress(token.pool.address) }}</span>
-                          <span class="hidden min-w-0 font-mono lg:inline">{{ token.pool.address }}</span>
+                          <span class="hidden min-w-0 font-mono lg:inline">{{ token.pool.address.length > 42 ? `${token.pool.address.slice(0, 20)}...${token.pool.address.slice(-19)}` : token.pool.address }}</span>
                           <CopyIcon class="h-5 ml-2" />
                         </div>
                         <template #copying>
                           <div class="absolute top-0 left-0 w-full h-full flex min-w-0 flex-row items-center cursor-pointer">
-                            <span class="min-w-0 font-mono lg:hidden">{{ shortenAddress(token.address) }}</span>
-                            <span class="hidden min-w-0 font-mono lg:inline">{{ token.address }}</span>
+                            <span class="min-w-0 font-mono lg:hidden">{{ shortenAddress(token.pool.address) }}</span>
+                            <span class="hidden min-w-0 font-mono lg:inline">{{ token.pool.address.length > 42 ? `${token.pool.address.slice(0, 20)}...${token.pool.address.slice(-19)}` : token.pool.address }}</span>
                             <CopyIcon class="h-5 ml-2" />
                           </div>
                         </template>
@@ -109,7 +109,7 @@
                       <div>
                         <a target="_blank" rel="noopener noreferrer" :href="`https://dexscreener.com/ethereum/${token.pool.address}`">DexScreener</a>
                         <a target="_blank" rel="noopener noreferrer" :href="`https://www.geckoterminal.com/eth/pools/${token.pool.address}`">GeckoTerminal</a>
-                        <a target="_blank" rel="noopener noreferrer" :href="`https://app.uniswap.org/#/swap?inputCurrency=ETH&outputCurrency=${token.address}`">Uniswap</a>
+                        <a target="_blank" rel="noopener noreferrer" :href="`https://app.uniswap.org/explore/pools/ethereum/${token.pool.address}`">Uniswap</a>
                       </div>
                     </td>
                   </tr>
@@ -301,8 +301,10 @@ import dayjs from "dayjs";
 import numeral, { microgonToArgonNm, micronotToArgonotNm } from '@/lib/numeral';
 import MainLayout from "@/navigation/MainLayout.vue";
 import Data, { NetworkName } from "@/lib/Data";
-import {defaultBasicsRecord, type IBasicsRecord} from "@/interfaces/IBasicsRecord";
-import router from "@/router";
+import { type IBasicsRecord } from "@/interfaces/IBasicsRecord";
+import { useRouter } from 'vue-router';
+import { getPageSnapshot } from '@/lib/PageSnapshot';
+import { canonicalPath } from '@/lib/sitePaths';
 import CountupClock from "@/components/CountupClock.vue";
 import EthereumIcon from '../assets/chains/ethereum.svg?component';
 import SolanaIcon from '../assets/chains/solana.svg?component';
@@ -310,10 +312,11 @@ import BaseIcon from '../assets/chains/base.svg?component';
 import CopyToClipboard from "@/components/CopyToClipboard.vue";
 import CopyIcon from '../assets/copy.svg?component';
 
+const router = useRouter();
 const chainName = Vue.ref<NetworkName>(extractChainName(router.currentRoute.value.path));
-const data = Vue.ref<IBasicsRecord>(defaultBasicsRecord);
+const data = Vue.ref<IBasicsRecord>(Data.snapshot(chainName.value));
 
-const lastBlockAt = Vue.ref(dayjs().startOf('minute'));
+const lastBlockAt = Vue.ref(dayjs(getPageSnapshot()?.renderedAt).startOf('minute'));
 const lastBlockSecondsElapsed = Vue.ref(0);
 const isLastBlockProgressHidden = Vue.ref(false);
 let minuteTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -332,9 +335,9 @@ const networks = [
         coingecko: 'https://www.coingecko.com/en/coins/argon',
         pool: {
           pair: 'ARGN / USDC',
-          version: 'Uniswap V3',
-          fee: '0.05%',
-          address: '0x05F3e1C9B15f93F2a5494B381b2Bb623796318D5',
+          version: 'Uniswap V4',
+          fee: '0.05%, minus inflation',
+          address: '0x2fced7804240f9ab33b86f67ee9301650fee8d547bfbf437ce01860839b9772e',
         },
       },
       {
@@ -448,7 +451,7 @@ function scheduleMinuteReset() {
 }
 
 function extractChainName(str: string): NetworkName {
-  return str.toLowerCase().replace('/', '') as NetworkName;
+  return canonicalPath(str).toLowerCase() === '/testnet' ? NetworkName.testnet : NetworkName.mainnet;
 }
 
 function titleize(str: string): string {
@@ -463,13 +466,13 @@ function shortenAddress(address: string): string {
 }
 
 async function loadData() {
-  data.value = await Data.fetchBasics();
+  data.value = await Data.fetchNetworkBasics(chainName.value);
 }
 
-Vue.watch(() => router.currentRoute, async () => {
-  chainName.value = extractChainName(router.currentRoute.value.path);
+Vue.watch(() => router.currentRoute.value.path, async path => {
+  chainName.value = extractChainName(path);
   await loadData();
-}, { deep: true });
+});
 
 Vue.onMounted(async () => {
   lastBlockAt.value = dayjs().startOf('minute');

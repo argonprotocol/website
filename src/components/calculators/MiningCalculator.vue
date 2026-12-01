@@ -408,6 +408,7 @@ Vue.watchEffect(() => {
 });
 
 async function loadData() {
+  await Data.fetchBasics();
   seatCount.value = data.value.mining.nextEpochSeatCount;
   argonotsBid.value = micronotToArgonot(data.value.mining.currentMicronotsForBid);
   resetExpectedTDR();

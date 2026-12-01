@@ -527,8 +527,9 @@ import DocHeader from "@/screens/docs/DocHeader.vue";
 import Data from "@/lib/Data";
 import numeral from "@/lib/numeral";
 import { microgonToArgon } from "@/lib/currencyUtils";
+import { computed } from 'vue';
 
-const argonCirculation = microgonToArgon(Data.basics.microgonsInCirculation.total);
-const sharedSecuritizationTarget = argonCirculation * 0.5;
-const networkBitcoinValue = Data.basics.vaulting.bitcoinLocked * Data.basics.usdForBtc / Data.basics.usdForArgon;
+const argonCirculation = computed(() => microgonToArgon(Data.basics.microgonsInCirculation.total));
+const sharedSecuritizationTarget = computed(() => argonCirculation.value * 0.5);
+const networkBitcoinValue = computed(() => Data.basics.vaulting.bitcoinLocked * Data.basics.usdForBtc / Data.basics.usdForArgon);
 </script>
