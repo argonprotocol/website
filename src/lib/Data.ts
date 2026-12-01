@@ -4,8 +4,8 @@ import { type IBasicsRecord } from "@/interfaces/IBasicsRecord";
 import { defaultBasicsRecord } from '@/interfaces/IBasicsRecord';
 import type IArgonCirculationRecord from "@/interfaces/IArgonCirculationRecord";
 import NetworkName from '@/lib/NetworkName';
-import mainnetSnapshot from '../../public/data/argonBasics.mainnet.json';
-import testnetSnapshot from '../../public/data/argonBasics.testnet.json';
+import mainnetSnapshot from 'virtual:bundled-data/mainnet';
+import testnetSnapshot from 'virtual:bundled-data/testnet';
 
 export { default as NetworkName } from '@/lib/NetworkName';
 

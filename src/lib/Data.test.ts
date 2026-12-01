@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NetworkName } from './Data';
-import mainnetSnapshot from '../../public/data/argonBasics.mainnet.json';
+import mainnetSnapshot from 'virtual:bundled-data/mainnet';
 
 let Data: typeof import('./Data').default;
 

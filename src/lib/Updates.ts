@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue';
-import bundledFeed from '../../public/data/updates.json';
+import bundledFeed from 'virtual:bundled-data/updates';
 import { articlePath } from './sitePaths';
 
 export interface UpdateArticle {
