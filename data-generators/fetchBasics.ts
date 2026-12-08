@@ -18,7 +18,7 @@ import {
   GlobalVaultingStats
 } from '@argonprotocol/apps-core';
 import {Vaults} from './lib/Vaults.ts';
-import {type IBasicsRecord, type IBasicsRecordMining, type IBasicsRecordVaulting} from "../src/interfaces/IBasicsRecord.ts";
+import {type IBasicsRecord} from "../src/interfaces/IBasicsRecord.ts";
 import { getMainchainClients, getMiningFrames } from './lib/mainchain.ts';
 import BigNumber from 'bignumber.js';
 
@@ -34,12 +34,12 @@ export default async function run() {
     now.subtract(1, 'year').format('YYYY-MM-DD'),
     now.format('YYYY-MM-DD'),
   );
-  const bitcoinAPR = calculateBitcoinRatchetReturn({
+  const bitcoinReturns = calculateBitcoinRatchetReturn({
     prices: bitcoinPrices,
     flatFee: 2,
     percentageFee: 5,
     ratchetThreshold: 0.1,
-  }).percent;
+  });
 
   for (const chain of ['mainnet', 'testnet'] as const) {
     console.log('------------------------------------------------------');
@@ -98,8 +98,8 @@ export default async function run() {
 
     const priceIndexModel = await withProgress(`${chain}: fetch price index`, () => currency.fetchPriceIndex(api));
 
-    const [miningTDR, miningAPR, miningStats] = await withProgress(`${chain}: fetch mining stats`, () => fetchMiningStats(chain, currency));
-    const [vaultingAPR, bondsAPR, vaultingStats] = await withProgress(`${chain}: fetch vaulting stats`, () => fetchVaultingStats(chain, currency));
+    const miningStats = await withProgress(`${chain}: fetch mining stats`, () => fetchMiningStats(chain, currency));
+    const vaultingStats = await withProgress(`${chain}: fetch vaulting stats`, () => fetchVaultingStats(chain, currency));
 
     const data: IBasicsRecord = {
       lastUpdatedAt: dayjs.utc().toISOString(),
@@ -116,16 +116,13 @@ export default async function run() {
       usdForBtc: (priceIndexModel.btcUsdPrice || BigNumber(0)).toNumber() || 80_000,
       totalMarketValueUsd: await withProgress(`${chain}: load total economic value`, () => loadTotalEconomicValue(currency)),
       restabilizationLeverage: calculateRestabilizationLeverage({
-        argonBurnCapacity: vaultingStats.argonBurnCapacity,
+        argonBurnCapacity: vaultingStats.vaulting.argonBurnCapacity,
         microgonsInCirculation: microgonsInCirculation.total,
       }),
-      miningTDR,
-      miningAPR,
-      vaultingAPR,
-      bondsAPR,
-      bitcoinAPR,
-      mining: miningStats,
-      vaulting: vaultingStats,
+      ...miningStats,
+      ...vaultingStats,
+      bitcoinAPR: bitcoinReturns.percent,
+      bitcoinAPY: bitcoinReturns.apy,
     };
 
     Fs.writeFileSync(filePath, JsonExt.stringify(data, 2));
@@ -166,7 +163,7 @@ async function loadTotalEconomicValue(currency: Currency): Promise<number> {
   return currency.convertMicrogonTo(microgonsInCirculation + microgonValueOfArgonots, UnitOfMeasurement.USD);
 }
 
-async function fetchMiningStats(chain: 'testnet' | 'mainnet', currency: Currency): Promise<[number, number, IBasicsRecordMining]> {
+async function fetchMiningStats(chain: 'testnet' | 'mainnet', currency: Currency): Promise<Pick<IBasicsRecord, 'miningTDR' | 'miningAPR' | 'miningAPY' | 'mining'>> {
   const mainchainClients = getMainchainClients(chain);
   const mining = new Mining(mainchainClients);
   const miningStats = new GlobalMiningStats(mining, currency);
@@ -176,18 +173,23 @@ async function fetchMiningStats(chain: 'testnet' | 'mainnet', currency: Currency
     withProgress(`${chain}: fetch next epoch seat count`, () => mining.getNextEpochMaxMiners()),
   ]);
 
-  return [miningStats.activeTDR, miningStats.activeAPR, {
-    activeSeatCount: miningStats.activeSeatCount,
-    nextEpochSeatCount,
-    activeBidCostsUsd: currency.convertMicrogonTo(miningStats.activeBidCosts, UnitOfMeasurement.USD),
-    activeBlockRewardsUsd: currency.convertMicrogonTo(miningStats.activeBlockRewards, UnitOfMeasurement.USD),
-    currentMicronotsForBid,
-    baseMicrogonRewardsPerBlock: miningStats.baseMicrogonRewardsPerBlock,
-    baseMicronotRewardsPerBlock: miningStats.baseMicronotRewardsPerBlock,
-  }];
+  return {
+    miningTDR: miningStats.activeTDR,
+    miningAPR: miningStats.activeAPR,
+    miningAPY: miningStats.activeAPY,
+    mining: {
+      activeSeatCount: miningStats.activeSeatCount,
+      nextEpochSeatCount,
+      activeBidCostsUsd: currency.convertMicrogonTo(miningStats.activeBidCosts, UnitOfMeasurement.USD),
+      activeBlockRewardsUsd: currency.convertMicrogonTo(miningStats.activeBlockRewards, UnitOfMeasurement.USD),
+      currentMicronotsForBid,
+      baseMicrogonRewardsPerBlock: miningStats.baseMicrogonRewardsPerBlock,
+      baseMicronotRewardsPerBlock: miningStats.baseMicronotRewardsPerBlock,
+    },
+  };
 }
 
-async function fetchVaultingStats(chain: 'testnet' | 'mainnet', currency: Currency): Promise<[number, number, IBasicsRecordVaulting]> {
+async function fetchVaultingStats(chain: 'testnet' | 'mainnet', currency: Currency): Promise<Pick<IBasicsRecord, 'vaultingAPR' | 'vaultingAPY' | 'bondsAPR' | 'bondsAPY' | 'vaulting'>> {
   const mainchainClients = getMainchainClients(chain);
   const miningFrames = getMiningFrames(chain);
   const vaults = new Vaults(chain, currency, miningFrames, mainchainClients);
@@ -207,13 +209,19 @@ async function fetchVaultingStats(chain: 'testnet' | 'mainnet', currency: Curren
     0n,
   );
 
-  return [vaultingStats.activeAPR, vaultingStats.argonBondsAPR, {
-    count: vaultingStats.vaultCount,
-    eligibleBondCapital: BigNumber(eligibleBondCapitalMicrogons.toString()).dividedBy(1_000_000).toNumber(),
-    valueInVaults: currency.convertMicrogonTo(vaultingStats.microgonValueOfVaultedBitcoins, UnitOfMeasurement.USD),
-    bitcoinLocked: vaultingStats.bitcoinLocked,
-    bitcoinTxnCount,
-    epochEarnings: currency.convertMicrogonTo(vaultingStats.epochEarnings, UnitOfMeasurement.USD),
-    argonBurnCapacity: vaultingStats.argonBurnCapacity,
-  }];
+  return {
+    vaultingAPR: vaultingStats.activeAPR,
+    vaultingAPY: vaultingStats.activeAPY,
+    bondsAPR: vaultingStats.argonBondsAPR ?? 0,
+    bondsAPY: vaultingStats.argonBondsAPY ?? null,
+    vaulting: {
+      count: vaultingStats.vaultCount,
+      eligibleBondCapital: BigNumber(eligibleBondCapitalMicrogons.toString()).dividedBy(1_000_000).toNumber(),
+      valueInVaults: currency.convertMicrogonTo(vaultingStats.microgonValueOfVaultedBitcoins, UnitOfMeasurement.USD),
+      bitcoinLocked: vaultingStats.bitcoinLocked,
+      bitcoinTxnCount,
+      epochEarnings: currency.convertMicrogonTo(vaultingStats.epochEarnings, UnitOfMeasurement.USD),
+      argonBurnCapacity: vaultingStats.argonBurnCapacity,
+    },
+  };
 }

@@ -148,41 +148,29 @@
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 w-full grow gap-3 sm:gap-x-3.5">
 
           <div StatWrapper class="col-span-1 xl:col-span-2 flex flex-col h-full border-b border-slate-400/50">
-            <span class="text-5xl! sm:text-5xl! md:text-6xl! ">{{ data.miningAPR ? numeral(data.miningAPR).formatCapped('0,0.[0]', 9_999) : '---' }}%</span>
-            <label>Current Mining APR</label>
+            <span class="text-5xl! sm:text-5xl! md:text-6xl! ">{{ data.miningAPY != null ? numeral(data.miningAPY).formatCapped('0,0.[0]', 9_999) : '---' }}%</span>
+            <label>Current Mining APY</label>
           </div>
 
           <div StatWrapper class="col-span-1 xl:col-span-2 flex flex-col h-full border-b border-slate-400/50">
             <span class="text-5xl! sm:text-5xl! md:text-6xl! ">
-              {{ data.vaultingAPR ? numeral(data.vaultingAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%
+              {{ data.vaultingAPY != null ? numeral(data.vaultingAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%
             </span>
-            <label>Current Vaulting APR</label>
-          </div>
-
-          <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
-            <span class="relative">
-              ${{ data.usdTargetForArgon ? numeral(data.usdTargetForArgon).format('0,0.00') : '---.--' }}
-            </span>
-            <label>Price Per Argon</label>
-          </div>
-
-          <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
-            <span>${{ data.usdForArgonot ? numeral(data.usdForArgonot).format('0,0.00') : '---.--' }}</span>
-            <label>Price Per Argonot</label>
+            <label>Current Vaulting APY</label>
           </div>
 
           <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
             <span>
-              {{ data.bitcoinAPR ? numeral(data.bitcoinAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%
+              {{ data.bitcoinAPY != null ? numeral(data.bitcoinAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%
             </span>
-            <label>Current Bitcoin Liquids APR</label>
+            <label>Current Bitcoin Liquids APY</label>
           </div>
 
           <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
             <span>
-              {{ data.bondsAPR ? numeral(data.bondsAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%
+              {{ data.bondsAPY != null ? numeral(data.bondsAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%
             </span>
-            <label>Current Argon Bonds APR</label>
+            <label>Current Argon Bonds APY</label>
           </div>
 
           <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
@@ -239,18 +227,60 @@
             <label>Active Vaults</label>
           </div>
 
-          <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
+          <div StatWrapper class="col-span-1 xl:col-span-2 flex flex-col h-full border-b border-slate-400/50">
             <span>
               ${{ data.vaulting.valueInVaults ? numeral(data.vaulting.valueInVaults).format('0,0.00') : '---' }}
             </span>
             <label>Total Value In Vaults</label>
           </div>
 
-          <div StatWrapper class="flex flex-col h-full border-b border-slate-400/50">
+          <div StatWrapper class="col-span-1 xl:col-span-2 flex flex-col h-full border-b border-slate-400/50">
             <span>{{ data.mining.activeSeatCount || '---' }}</span>
             <label>Active Mining Seats</label>
           </div>
         </div>
+
+        <section aria-labelledby="network-pricing-heading" class="mt-5 rounded border border-slate-500/20 bg-white/70 px-6 py-6 text-slate-800/70 shadow-md">
+          <h2 id="network-pricing-heading" class="text-lg font-bold opacity-60">Remote Network Pricing</h2>
+          <table aria-labelledby="network-pricing-heading" class="mt-4 block w-full text-base lg:table">
+            <caption class="sr-only">Argon and Argonot market prices in US dollars</caption>
+            <thead class="hidden text-sm opacity-60 lg:table-header-group">
+              <tr>
+                <th scope="col" class="pb-3 text-left">Network</th>
+                <th scope="col" class="px-3 pb-3 text-right">Argon Target Price</th>
+                <th scope="col" class="px-3 pb-3 text-right">Argon Market Price</th>
+                <th scope="col" class="px-3 pb-3 text-right">Off Target</th>
+                <th scope="col" class="pb-3 pl-3 text-right">Argonot Price</th>
+              </tr>
+            </thead>
+            <tbody class="block lg:table-row-group">
+              <tr class="grid grid-cols-1 gap-4 border-y border-slate-400/30 py-4 sm:grid-cols-2 lg:table-row">
+                <th scope="row" class="text-left font-normal sm:col-span-2 lg:py-4">Ethereum</th>
+                <td class="min-w-0 tabular-nums lg:px-3 lg:py-4 lg:text-right">
+                  <span class="mb-1 block text-sm font-light lg:hidden">Argon Target Price</span>
+                  <template v-if="data.usdTargetForArgon">${{ numeral(data.usdTargetForArgon).format('0,0.00') }}</template>
+                  <template v-else>—</template>
+                </td>
+                <td class="min-w-0 tabular-nums lg:px-3 lg:py-4 lg:text-right">
+                  <span class="mb-1 block text-sm font-light lg:hidden">Argon Market Price</span>
+                  <template v-if="data.usdForArgon">${{ numeral(data.usdForArgon).format('0,0.00') }}</template>
+                  <template v-else>—</template>
+                </td>
+                <td class="min-w-0 tabular-nums lg:px-3 lg:py-4 lg:text-right">
+                  <span class="mb-1 block text-sm font-light lg:hidden">Off Target</span>
+                  <template v-if="argonTargetOffsetPercent != null"><span v-if="argonTargetOffsetPercent > 0">+</span>{{ numeral(argonTargetOffsetPercent).format('0,0.[00]') }}%</template>
+                  <template v-else>—</template>
+                </td>
+                <td class="min-w-0 tabular-nums lg:py-4 lg:pl-3 lg:text-right">
+                  <span class="mb-1 block text-sm font-light lg:hidden">Argonot Price</span>
+                  <template v-if="data.usdForArgonot">${{ numeral(data.usdForArgonot).format('0,0.00') }}</template>
+                  <template v-else>—</template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="data.lastUpdatedAt" class="mt-4 text-sm font-light">Snapshot updated {{ dayjs(data.lastUpdatedAt).toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC') }}</p>
+        </section>
 
         <div v-if="networks.some(network => network.deprecated?.length)" StatWrapper class="mt-5 min-h-20 pb-7! pt-0! text-left px-6!">
           <table class="NetworkTable w-full">
@@ -315,6 +345,12 @@ import CopyIcon from '../assets/copy.svg?component';
 const router = useRouter();
 const chainName = Vue.ref<NetworkName>(extractChainName(router.currentRoute.value.path));
 const data = Vue.ref<IBasicsRecord>(Data.snapshot(chainName.value));
+
+const argonTargetOffsetPercent = Vue.computed(() => {
+  const { usdForArgon, usdTargetForArgon } = data.value;
+  if (usdForArgon <= 0 || usdTargetForArgon <= 0) return null;
+  return ((usdForArgon - usdTargetForArgon) / usdTargetForArgon) * 100;
+});
 
 const lastBlockAt = Vue.ref(dayjs(getPageSnapshot()?.renderedAt).startOf('minute'));
 const lastBlockSecondsElapsed = Vue.ref(0);
@@ -545,13 +581,13 @@ Vue.onUnmounted(() => {
   }
 }
 
-td, th {
+.NetworkTable td, .NetworkTable th {
   @apply border-b border-slate-400/30;
 }
-th {
+.NetworkTable th {
   @apply pb-2;
 }
-td {
+.NetworkTable td {
   @apply py-3;
 }
 td[ChainIcon] {
@@ -631,7 +667,7 @@ td[Links] {
     @apply justify-start;
   }
 
-  td:not([ChainIcon]):not([TokenName]):not([AddressToCopy]):not([Links]) {
+  .NetworkTable td:not([ChainIcon]):not([TokenName]):not([AddressToCopy]):not([Links]) {
     @apply col-start-2;
   }
 }

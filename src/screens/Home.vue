@@ -82,7 +82,7 @@
           <div class="DIVIDER-VERTICAL !h-auto self-stretch mx-3 hidden md:block"></div>
           <div as="div" to="/learn/currency-metrics/argon-to-fiat-exchange-rate" class="md:w-1/3 py-6 md:py-10 hover:bg-black/10 hover:text-white">
             <div class="text-4xl lg:text-6xl font-bold">₳{{ data.usdTargetForArgon ? '1.00' : '-.--' }} -> ${{ data.usdTargetForArgon ? numeral(data.usdTargetForArgon).format('0.00') : '-.--' }}</div>
-            <div class="mt-2 font-light">Argon-to-Dollar Exchange Rate</div>
+            <div class="mt-2 font-light">Argon-to-Dollar Exchange Rate Target</div>
           </div>
           <div class="DIVIDER-VERTICAL !h-auto self-stretch mx-3 hidden md:block"></div>
           <div as="div" to="/learn/currency-metrics/bitcoin-to-argon-short-value" class="md:w-1/3 py-6 md:py-10 hover:bg-black/10 hover:text-white">
@@ -147,24 +147,24 @@
 
       <div class="grid grid-cols-2 md:grid-cols-4 w-10/12 max-w-360 mx-auto text-center py-4 divide-argon-400/20 text-slate-400/80 md:divide-x md:py-6">
         <div as="div" to="/learn/mining-metrics/active-mining-seats" class="hover:text-argon-600/70 py-5">
-          <div class="text-3xl md:text-4xl xl:text-5xl 2xl:text-6xl font-bold">{{ numeral(data.miningAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) }}%</div>
-          <div class="mt-2 font-light">Mining APR</div>
+          <div class="text-3xl md:text-4xl xl:text-5xl 2xl:text-6xl font-bold">{{ data.miningAPY != null ? numeral(data.miningAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%</div>
+          <div class="mt-2 font-light">Mining APY</div>
         </div>
         <div as="div" to="/learn/mining-metrics/current-mining-apy" class="hover:text-argon-600/70 py-5">
           <div class="text-3xl md:text-4xl xl:text-5xl 2xl:text-6xl font-bold">{{
-              numeral(data.bondsAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999)
+              data.bondsAPY != null ? numeral(data.bondsAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---'
             }}%</div>
-          <div class="mt-2 font-light">Argon Bonds APR</div>
+          <div class="mt-2 font-light">Argon Bonds APY</div>
         </div>
         <div as="div" to="/learn/vaulting-metrics/active-vaults" class="border-t border-argon-400/20 hover:text-argon-600/70 py-5 md:border-t-0">
-          <div class="text-3xl md:text-4xl xl:text-5xl 2xl:text-6xl font-bold">{{ numeral(data.vaultingAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) }}%</div>
-          <div class="mt-2 font-light">Vaulting APR</div>
+          <div class="text-3xl md:text-4xl xl:text-5xl 2xl:text-6xl font-bold">{{ data.vaultingAPY != null ? numeral(data.vaultingAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%</div>
+          <div class="mt-2 font-light">Vaulting APY</div>
         </div>
         <div as="div" to="/learn/vaulting-metrics/current-vaulting-apy" class="border-t border-argon-400/20 hover:text-argon-600/70 py-5 md:border-t-0">
           <div class="text-3xl md:text-4xl xl:text-5xl 2xl:text-6xl font-bold">{{
-              numeral(data.bitcoinAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999)
+              data.bitcoinAPY != null ? numeral(data.bitcoinAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---'
             }}%</div>
-          <div class="mt-2 font-light">Bitcoin Liquids APR</div>
+          <div class="mt-2 font-light">Bitcoin Liquids APY</div>
         </div>
       </div>
     </section>

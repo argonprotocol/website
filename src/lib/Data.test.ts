@@ -41,4 +41,21 @@ describe('bundled network snapshots', () => {
     await Data.fetchBasics();
     expect(fetch).toHaveBeenCalledOnce();
   });
+
+  it('keeps APY unavailable when an older snapshot provides only APR', async () => {
+    const legacy: Partial<typeof mainnetSnapshot> = { ...mainnetSnapshot, miningAPR: 15, vaultingAPR: 25, bondsAPR: 35, bitcoinAPR: 45 };
+    for (const key of ['miningAPY', 'vaultingAPY', 'bondsAPY', 'bitcoinAPY'] as const) delete legacy[key];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(legacy))));
+
+    expect(await Data.fetchBasics()).toMatchObject({
+      miningAPR: 15,
+      miningAPY: null,
+      vaultingAPR: 25,
+      vaultingAPY: null,
+      bondsAPR: 35,
+      bondsAPY: null,
+      bitcoinAPR: 45,
+      bitcoinAPY: null,
+    });
+  });
 });

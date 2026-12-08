@@ -39,9 +39,13 @@ export interface IBasicsRecord {
   restabilizationLeverage: number;
   miningTDR: number;
   miningAPR: number;
+  miningAPY: number | null;
   vaultingAPR: number;
+  vaultingAPY: number | null;
   bondsAPR: number;
+  bondsAPY: number | null;
   bitcoinAPR: number;
+  bitcoinAPY: number | null;
   mining: IBasicsRecordMining;
   vaulting: IBasicsRecordVaulting;
 }
@@ -67,9 +71,13 @@ export const defaultBasicsRecord: IBasicsRecord = {
   restabilizationLeverage: 0,
   miningTDR: 0,
   miningAPR: 0,
+  miningAPY: null,
   vaultingAPR: 0,
+  vaultingAPY: null,
   bondsAPR: 0,
+  bondsAPY: null,
   bitcoinAPR: 0,
+  bitcoinAPY: null,
   mining: {
     activeSeatCount: 0,
     nextEpochSeatCount: 0,

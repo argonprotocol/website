@@ -5,6 +5,7 @@ import { updatesFeed, type UpdateArticle } from './lib/Updates';
 import { articlePath, docEntries } from './lib/sitePaths';
 import { setPageSnapshot } from './lib/PageSnapshot';
 import Data, { NetworkName } from './lib/Data';
+import { defaultBasicsRecord } from './interfaces/IBasicsRecord';
 
 const originalFeed = updatesFeed.value;
 const article: UpdateArticle = {
@@ -35,6 +36,72 @@ describe('public route generation', () => {
     expect(snapshot).toHaveBeenCalledWith(chain);
     expect(document.querySelector('h1')?.textContent?.trim())
       .toBe(chain === NetworkName.testnet ? 'LIVE ON THE TESTNET' : 'LIVE ON THE MAINNET');
+  });
+
+  it.each([
+    { path: '/mainnet', marketPrice: 1, displayedPrice: '$1.00', offset: '-20%' },
+    { path: '/testnet', marketPrice: 1.5, displayedPrice: '$1.50', offset: '+20%' },
+  ])('renders APY returns and a lower price table on $path', async ({ path, marketPrice, displayedPrice, offset }) => {
+    vi.spyOn(Data, 'snapshot').mockReturnValue({
+      ...defaultBasicsRecord,
+      miningAPR: 10,
+      miningAPY: 12.3,
+      vaultingAPR: 20,
+      vaultingAPY: 23.4,
+      bitcoinAPR: 30,
+      bitcoinAPY: 34.5,
+      bondsAPR: 40,
+      bondsAPY: 45.6,
+      usdTargetForArgon: 1.25,
+      usdForArgon: marketPrice,
+      usdForArgonot: 0.5,
+    });
+    const result = await renderPage(path, '2026-12-01T18:00:00Z');
+    const document = new JSDOM(result.html).window.document;
+    const cards = [...document.querySelectorAll('[StatWrapper]')];
+    for (const [label, value] of [
+      ['Current Mining APY', '12.3%'],
+      ['Current Vaulting APY', '23.4%'],
+      ['Current Bitcoin Liquids APY', '34.5%'],
+      ['Current Argon Bonds APY', '45.6%'],
+    ]) {
+      const card = cards.find(element => element.querySelector('label')?.textContent === label);
+      expect(card?.querySelector('span')?.textContent?.trim()).toBe(value);
+    }
+    expect([...document.querySelectorAll('label')].some(label => /APR|Price Per Argon/.test(label.textContent ?? ''))).toBe(false);
+    const prices = document.querySelector('table[aria-labelledby="network-pricing-heading"]');
+    expect([...prices!.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual([
+      'Network', 'Argon Target Price', 'Argon Market Price', 'Off Target', 'Argonot Price',
+    ]);
+    expect([...prices!.querySelectorAll('tbody td')].map(cell => cell.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Argon Target Price$1.25', `Argon Market Price${displayedPrice}`, `Off Target${offset}`, 'Argonot Price$0.50',
+    ]);
+    expect(prices?.querySelector('tbody th')?.textContent).toBe('Ethereum');
+    const lastStatistic = cards.find(element => element.querySelector('label')?.textContent === 'Active Mining Seats');
+    expect(lastStatistic!.compareDocumentPosition(prices!) & 4).toBe(4);
+    const deprecated = [...document.querySelectorAll('th')].find(cell => cell.textContent?.includes('Deprecated Addresses'));
+    expect(prices!.compareDocumentPosition(deprecated!) & 4).toBe(4);
+  });
+
+  it.each([
+    { value: 0, displayed: '0%' },
+    { value: null, displayed: '---%' },
+    { value: 1e100, displayed: '9,999+%' },
+  ])('renders APY $value as $displayed', async ({ value, displayed }) => {
+    vi.spyOn(Data, 'snapshot').mockReturnValue({
+      ...defaultBasicsRecord,
+      miningAPY: value,
+      vaultingAPY: value,
+      bitcoinAPY: value,
+      bondsAPY: value,
+    });
+    const result = await renderPage('/mainnet', '2026-12-01T18:00:00Z');
+    const document = new JSDOM(result.html).window.document;
+    const returns = [...document.querySelectorAll('[StatWrapper]')]
+      .filter(element => element.querySelector('label')?.textContent?.endsWith('APY'));
+    expect(returns).toHaveLength(4);
+    expect(returns.map(element => element.querySelector('span')?.textContent?.trim())).toEqual(Array(4).fill(displayed));
+    expect(document.querySelector('table[aria-labelledby="network-pricing-heading"]')?.textContent).not.toMatch(/NaN|Infinity/);
   });
 
   it('includes every active document and article without including unknown URLs or private invite payloads', () => {

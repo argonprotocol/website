@@ -130,22 +130,22 @@
                 <div class="absolute left-[12.5%] -top-2 -bottom-2 hidden w-2 grow -translate-x-1/2  md:block" :style="{ backgroundColor: lineColor }" />
                 <div class="relative bg-[#FCECFE] px-2 py-3 md:w-1/4">
                   <div class="text-3xl font-bold md:text-5xl">4.1%</div>
-                  <div class="text-sm md:text-base">Inflation-Free APR</div>
+                  <div class="text-sm md:text-base">Inflation-Free APY</div>
                 </div>
                 <div class="absolute left-[37.5%] -top-2 -bottom-2 hidden w-2 grow -translate-x-1/2 md:block" :style="{ backgroundColor: lineColor }" />
                 <div class="relative bg-[#FCECFE] px-2 py-3 md:w-1/4">
-                  <div class="text-3xl font-bold md:text-5xl">{{ numeral(data.bitcoinAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) }}%</div>
-                  <div class="text-sm md:text-base">Bitcoin Liquids APR</div>
+                  <div class="text-3xl font-bold md:text-5xl">{{ data.bitcoinAPY != null ? numeral(data.bitcoinAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%</div>
+                  <div class="text-sm md:text-base">Bitcoin Liquids APY</div>
                 </div>
                 <div class="absolute left-[62.5%] -top-2 -bottom-2 hidden w-2 grow -translate-x-1/2 md:block" :style="{ backgroundColor: lineColor }" />
                 <div class="relative bg-[#FCECFE] px-2 py-3 md:w-1/4">
-                  <div class="text-3xl font-bold md:text-5xl">{{ numeral(data.bondsAPR).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) }}%</div>
-                  <div class="text-sm md:text-base">Argon Bonds APR</div>
+                  <div class="text-3xl font-bold md:text-5xl">{{ data.bondsAPY != null ? numeral(data.bondsAPY).formatIfElseCapped('< 1_000', '0,0.[0]', '0,0', 9_999) : '---' }}%</div>
+                  <div class="text-sm md:text-base">Argon Bonds APY</div>
                 </div>
                 <div class="absolute left-[87.5%] -top-2 -bottom-2 hidden w-2 grow md:block" :style="{ backgroundColor: lineColor }" />
                 <div class="relative bg-[#FCECFE] px-2 py-3 md:w-1/4">
                   <div class="text-3xl font-bold md:text-5xl">13.9%</div>
-                  <div class="text-sm md:text-base">Market Stabilizers APR</div>
+                  <div class="text-sm md:text-base">Market Stabilizers APY</div>
                 </div>
                 <div class="absolute left-[12.5%] -bottom-2 hidden h-2 w-[75%] grow  md:block" :style="{ backgroundColor: lineColor }" />
               </div>
