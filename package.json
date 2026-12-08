@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@argonprotocol/apps-core": "^0.0.1",
-    "@argonprotocol/mainchain": "1.6.0",
+    "@argonprotocol/mainchain": "1.7.0-dev.855d831a",
     "@chenfengyuan/vue-countdown": "2",
     "@heroicons/vue": "^2.1.5",
     "@tanstack/query-core": "5.90.16",

@@ -4,11 +4,15 @@ import fetchBasics from './fetchBasics.ts';
 import fetchArgonCirculation from './fetchArgonCirculation';
 import fetchArgonExchangeRates from './fetchArgonExchangeRates';
 import fetchOtherExchangeRates from './fetchOtherExchangeRates';
+import generateMainchainClient from './generateMainchainClient.ts';
 
 async function main() {
   console.log('Starting data fetch process...');
 
   try {
+    console.log('Generating browser Mainchain data...');
+    generateMainchainClient();
+
     // console.log('Importing Frames...');
     // await importFrames();
 

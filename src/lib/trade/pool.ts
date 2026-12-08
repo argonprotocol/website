@@ -1,4 +1,4 @@
-import { EvmContracts } from '@argonprotocol/mainchain';
+import { uniswapV4PriceQuoterAbi } from '../mainchain.generated';
 import { Actions, URVersion, V4Planner } from '@uniswap/v4-sdk';
 import {
   createPublicClient,
@@ -152,7 +152,7 @@ export const routerAbi = parseAbi([
   'error ExecutionFailed(uint256 commandIndex, bytes message)',
   'error V4TooLittleReceived(uint256 minAmountOutReceived, uint256 amountReceived)',
 ]);
-export const quoterAbi = EvmContracts.uniswapV4PriceQuoterAbi;
+export const quoterAbi = uniswapV4PriceQuoterAbi;
 
 type SwapHop = { poolKey: PoolKey; zeroForOne: boolean };
 type TradeRoute = readonly [SwapHop] | readonly [SwapHop, SwapHop];

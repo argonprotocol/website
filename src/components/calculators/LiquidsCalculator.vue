@@ -476,7 +476,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
-import { BitcoinPrices } from "@argonprotocol/apps-core";
+import bitcoinPrices from "@argonprotocol/apps-core/src/data/bitcoinPrices.json";
 import numeral, { usdToArgonNm } from "@/lib/numeral";
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from "reka-ui";
 import { type IBasicsRecord } from "@/interfaces/IBasicsRecord";
@@ -525,10 +525,14 @@ const bitcoinAmount = Vue.ref([DEFAULT_BITCOIN_AMOUNT]);
 const ratchetChange = Vue.ref([DEFAULT_RATCHET_CHANGE]);
 const liquidProfitSplit = Vue.ref([DEFAULT_LIQUID_PROFIT_SPLIT]);
 
-const oneYearBitcoinPrices = new BitcoinPrices().getDateRange(
-  dayjs.utc().subtract(1, "year").format("YYYY-MM-DD"),
-  dayjs.utc().format("YYYY-MM-DD"),
-);
+const priceHistoryEnd = dayjs.utc().startOf("day");
+const priceHistoryStart = priceHistoryEnd.subtract(1, "year");
+const oneYearBitcoinPrices = bitcoinPrices
+  .filter(({ date }) => {
+    const priceDate = dayjs.utc(date);
+    return !priceDate.isBefore(priceHistoryStart) && !priceDate.isAfter(priceHistoryEnd);
+  })
+  .map(({ date, price }) => ({ date, price: Number(price) }));
 
 const traditionalBitcoinReturn = Vue.computed(() => {
   const startingPrice = oneYearBitcoinPrices[0]?.price ?? 0;

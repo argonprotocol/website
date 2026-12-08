@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
-import { calculateAggregateReturn, type IBitcoinPriceRecord } from "@argonprotocol/apps-core";
+import { calculateAggregateReturn } from "@argonprotocol/apps-core/src/FinancialReturns";
+import type { IBitcoinPriceRecord } from "@argonprotocol/apps-core/src/interfaces/IBitcoinPriceRecord";
 
 dayjs.extend(utc);
 

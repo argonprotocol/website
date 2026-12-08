@@ -184,7 +184,7 @@ import dayjs, {Dayjs} from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import utc from 'dayjs/plugin/utc';
-import { InviteEnvelope } from '@argonprotocol/apps-core';
+import { InviteEnvelope } from '@argonprotocol/apps-core/src/InviteEnvelope';
 import TopBar from '@/navigation/TopBar.vue';
 import { Download } from '@/lib/Download';
 import CountdownClock from '../components/CountdownClock.vue';

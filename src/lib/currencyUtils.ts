@@ -1,4 +1,4 @@
-import { MICROGONS_PER_ARGON } from '@argonprotocol/mainchain';
+import { MICROGONS_PER_ARGON } from './mainchain.generated';
 
 export function microgonToArgon(microgons: bigint): number {
   if (!microgons) return 0;
