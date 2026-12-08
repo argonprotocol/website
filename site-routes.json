@@ -1,0 +1,615 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "canonicalPath": "/",
+      "clientOnly": false
+    },
+    {
+      "path": "/trade",
+      "canonicalPath": "/trade",
+      "clientOnly": true
+    },
+    {
+      "path": "/desktop-app",
+      "canonicalPath": "/desktop-app",
+      "clientOnly": false
+    },
+    {
+      "path": "/launch-plan",
+      "canonicalPath": "/launch-plan",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates",
+      "canonicalPath": "/updates",
+      "clientOnly": false
+    },
+    {
+      "path": "/mainnet",
+      "canonicalPath": "/mainnet",
+      "clientOnly": false
+    },
+    {
+      "path": "/testnet",
+      "canonicalPath": "/testnet",
+      "clientOnly": false
+    },
+    {
+      "path": "/why-its-better",
+      "canonicalPath": "/why-its-better",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs",
+      "canonicalPath": "/docs",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/getting-started/dont-get-hacked",
+      "canonicalPath": "/docs/getting-started/dont-get-hacked",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/getting-started/frequent-questions",
+      "canonicalPath": "/docs/getting-started/frequent-questions",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/getting-started/common-terminology",
+      "canonicalPath": "/docs/getting-started/common-terminology",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app",
+      "canonicalPath": "/docs/desktop-app",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/internal-wallet",
+      "canonicalPath": "/docs/desktop-app/internal-wallet",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/self-custody-risks",
+      "canonicalPath": "/docs/desktop-app/self-custody-risks",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/access-codes",
+      "canonicalPath": "/docs/desktop-app/access-codes",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/basic-functionality",
+      "canonicalPath": "/docs/desktop-app/basic-functionality",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/treasury",
+      "canonicalPath": "/docs/desktop-app/treasury",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/treasury-certification",
+      "canonicalPath": "/docs/desktop-app/treasury-certification",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/operations",
+      "canonicalPath": "/docs/desktop-app/operations",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/operations-certification",
+      "canonicalPath": "/docs/desktop-app/operations-certification",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers",
+      "canonicalPath": "/docs/bridgeless-transfers",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/remote-wallet-connectors",
+      "canonicalPath": "/docs/bridgeless-transfers/remote-wallet-connectors",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/connect-metamask-wallet",
+      "canonicalPath": "/docs/bridgeless-transfers/connect-metamask-wallet",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/connect-uniswap-wallet",
+      "canonicalPath": "/docs/bridgeless-transfers/connect-uniswap-wallet",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/from-argon-to-ethereum",
+      "canonicalPath": "/docs/bridgeless-transfers/from-argon-to-ethereum",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/from-ethereum-to-argon",
+      "canonicalPath": "/docs/bridgeless-transfers/from-ethereum-to-argon",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/remote-minting-authorities",
+      "canonicalPath": "/docs/bridgeless-transfers/remote-minting-authorities",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/global-issuance-council",
+      "canonicalPath": "/docs/bridgeless-transfers/global-issuance-council",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design",
+      "canonicalPath": "/docs/system-design",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/stabilization-algorithms",
+      "canonicalPath": "/docs/system-design/stabilization-algorithms",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/economic-drivers",
+      "canonicalPath": "/docs/system-design/economic-drivers",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/argon-tokenomics",
+      "canonicalPath": "/docs/system-design/argon-tokenomics",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/argonot-tokenomics",
+      "canonicalPath": "/docs/system-design/argonot-tokenomics",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/mainchain-vs-sidechain",
+      "canonicalPath": "/docs/system-design/mainchain-vs-sidechain",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/the-genesis-block",
+      "canonicalPath": "/docs/system-design/the-genesis-block",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-modeling/llb",
+      "canonicalPath": "/docs/system-modeling/llb",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-modeling/ege",
+      "canonicalPath": "/docs/system-modeling/ege",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-modeling/uds",
+      "canonicalPath": "/docs/system-modeling/uds",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/calculators/mining",
+      "canonicalPath": "/docs/calculators/mining",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/calculators/vaulting",
+      "canonicalPath": "/docs/calculators/vaulting",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/calculators/argonot-stakes",
+      "canonicalPath": "/docs/calculators/argonot-stakes",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/calculators/argon-bonds",
+      "canonicalPath": "/docs/calculators/argon-bonds",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/calculators/bitcoin-liquids",
+      "canonicalPath": "/docs/calculators/bitcoin-liquids",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/argons",
+      "canonicalPath": "/docs/asset-rules/argons",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/argon-bonds",
+      "canonicalPath": "/docs/asset-rules/argon-bonds",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/argonots",
+      "canonicalPath": "/docs/asset-rules/argonots",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/argonot-stakes",
+      "canonicalPath": "/docs/asset-rules/argonot-stakes",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/bitcoins",
+      "canonicalPath": "/docs/asset-rules/bitcoins",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/bitcoin-locks",
+      "canonicalPath": "/docs/asset-rules/bitcoin-locks",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/asset-rules/bitcoin-liquids",
+      "canonicalPath": "/docs/asset-rules/bitcoin-liquids",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/network-rules/market-stabilizers",
+      "canonicalPath": "/docs/network-rules/market-stabilizers",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/network-rules/mining-operations",
+      "canonicalPath": "/docs/network-rules/mining-operations",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/network-rules/vaulting-operations",
+      "canonicalPath": "/docs/network-rules/vaulting-operations",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/network-rules/connections",
+      "canonicalPath": "/docs/network-rules/connections",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/network-rules/certification-rewards",
+      "canonicalPath": "/docs/network-rules/certification-rewards",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/economic-pillars/protection-from-inflation",
+      "canonicalPath": "/docs/economic-pillars/protection-from-inflation",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/economic-pillars/insulation-from-fiat-money",
+      "canonicalPath": "/docs/economic-pillars/insulation-from-fiat-money",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/economic-pillars/recovery-from-death-spirals",
+      "canonicalPath": "/docs/economic-pillars/recovery-from-death-spirals",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/whitepapers/state",
+      "canonicalPath": "/docs/whitepapers/state",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/whitepapers/fundamentals",
+      "canonicalPath": "/docs/whitepapers/fundamentals",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/desktop-v270-released",
+      "canonicalPath": "/updates/desktop-v270-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v160-released",
+      "canonicalPath": "/updates/mainnet-v160-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/desktop-v260-released",
+      "canonicalPath": "/updates/desktop-v260-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/desktop-version-251-released",
+      "canonicalPath": "/updates/desktop-version-251-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/argon-desktop-250",
+      "canonicalPath": "/updates/argon-desktop-250",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/desktop-version-242-released",
+      "canonicalPath": "/updates/desktop-version-242-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/new-argon-desktop-release-241",
+      "canonicalPath": "/updates/new-argon-desktop-release-241",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/desktop-app-update-240-network-update",
+      "canonicalPath": "/updates/desktop-app-update-240-network-update",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/desktop-app-v238-released",
+      "canonicalPath": "/updates/desktop-app-v238-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/phase-one-of-docs-has-been-released",
+      "canonicalPath": "/updates/phase-one-of-docs-has-been-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/v237-of-argon-desktop-app-was-released",
+      "canonicalPath": "/updates/v237-of-argon-desktop-app-was-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1412-released",
+      "canonicalPath": "/updates/mainnet-v1412-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/v236-of-argon-desktop-app-was-released",
+      "canonicalPath": "/updates/v236-of-argon-desktop-app-was-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/v235-of-argon-desktop-has-been-released",
+      "canonicalPath": "/updates/v235-of-argon-desktop-has-been-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/v234-released",
+      "canonicalPath": "/updates/v234-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/v233-released",
+      "canonicalPath": "/updates/v233-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/v232-released",
+      "canonicalPath": "/updates/v232-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1411-released",
+      "canonicalPath": "/updates/mainnet-v1411-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v231",
+      "canonicalPath": "/updates/released-v231",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v230",
+      "canonicalPath": "/updates/released-v230",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v222",
+      "canonicalPath": "/updates/released-v222",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v221",
+      "canonicalPath": "/updates/released-v221",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v220",
+      "canonicalPath": "/updates/released-v220",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v211",
+      "canonicalPath": "/updates/released-v211",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v210",
+      "canonicalPath": "/updates/released-v210",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v202",
+      "canonicalPath": "/updates/released-v202",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/released-v201",
+      "canonicalPath": "/updates/released-v201",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1410-released",
+      "canonicalPath": "/updates/mainnet-v1410-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/introducing-argonot-stakes",
+      "canonicalPath": "/updates/introducing-argonot-stakes",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/introducing-a-single-argon-desktop",
+      "canonicalPath": "/updates/introducing-a-single-argon-desktop",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v149-released",
+      "canonicalPath": "/updates/mainnet-v149-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v148-released",
+      "canonicalPath": "/updates/mainnet-v148-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v147-released",
+      "canonicalPath": "/updates/mainnet-v147-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v143-released",
+      "canonicalPath": "/updates/mainnet-v143-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v142-released",
+      "canonicalPath": "/updates/mainnet-v142-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1327-released",
+      "canonicalPath": "/updates/mainnet-v1327-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1325-released",
+      "canonicalPath": "/updates/mainnet-v1325-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1324-released",
+      "canonicalPath": "/updates/mainnet-v1324-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1321-released",
+      "canonicalPath": "/updates/mainnet-v1321-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1320-released",
+      "canonicalPath": "/updates/mainnet-v1320-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1317-released",
+      "canonicalPath": "/updates/mainnet-v1317-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1312-released",
+      "canonicalPath": "/updates/mainnet-v1312-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v1311-released",
+      "canonicalPath": "/updates/mainnet-v1311-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v138-released",
+      "canonicalPath": "/updates/mainnet-v138-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v137-released",
+      "canonicalPath": "/updates/mainnet-v137-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v136-released",
+      "canonicalPath": "/updates/mainnet-v136-released",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/we-bid-you-anew",
+      "canonicalPath": "/updates/we-bid-you-anew",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/argon-learnings-from-epoch-one",
+      "canonicalPath": "/updates/argon-learnings-from-epoch-one",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/the-basics-of-argon-bidding",
+      "canonicalPath": "/updates/the-basics-of-argon-bidding",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/argon-is-live",
+      "canonicalPath": "/updates/argon-is-live",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/an-introduction-to-argon-mining",
+      "canonicalPath": "/updates/an-introduction-to-argon-mining",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/the-future-of-ulixee-is-argon",
+      "canonicalPath": "/updates/the-future-of-ulixee-is-argon",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/getting-started",
+      "canonicalPath": "/docs",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/getting-started/index",
+      "canonicalPath": "/docs",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/getting-started/overview",
+      "canonicalPath": "/docs",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/index",
+      "canonicalPath": "/docs/desktop-app",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/desktop-app/overview",
+      "canonicalPath": "/docs/desktop-app",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/index",
+      "canonicalPath": "/docs/bridgeless-transfers",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/bridgeless-transfers/overview",
+      "canonicalPath": "/docs/bridgeless-transfers",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/index",
+      "canonicalPath": "/docs/system-design",
+      "clientOnly": false
+    },
+    {
+      "path": "/docs/system-design/overview",
+      "canonicalPath": "/docs/system-design",
+      "clientOnly": false
+    }
+  ],
+  "renderedAt": "2026-12-08T12:49:37.943Z"
+}

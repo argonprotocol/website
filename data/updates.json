@@ -2,8 +2,57 @@
   "publication": "Argon Network",
   "publicationUrl": "https://argonnetwork.substack.com",
   "subscribeUrl": "https://argonnetwork.substack.com/subscribe",
-  "generatedAt": "2026-11-01T22:50:18.865Z",
+  "generatedAt": "2026-12-01T16:59:02.129Z",
   "items": [
+    {
+      "id": "desktop-v270-released",
+      "title": "Desktop v2.7.0 Released",
+      "summary": "Add support for collecting Treasury, mining, and vault earnings into the Internal App Wallet",
+      "url": "https://argonnetwork.substack.com/p/desktop-v270-released",
+      "publishedAt": "2026-12-01T14:28:28.056Z",
+      "author": "Blake Byrnes",
+      "categories": [],
+      "contentHtml": "<ul><li><p>Add support for collecting Treasury, mining, and vault earnings into the Internal App Wallet</p></li><li><p>Once Runtime version 1.7.0 is released, Bitcoin Liquids will participate in the mining auctions. The Bitcoin Liquids page shows the share of mining revenue and disbursement history once activated.</p></li><li><p>Resume Bitcoin returns after connection failures and keep pending mints visible during releases</p></li><li><p>Apply SSH security patches and warn when a saved server’s identity changes</p></li><li><p>Show available app updates when wallets fail to load</p></li></ul>",
+      "archiveMetadata": {
+        "title": "Desktop v2.7.0 Released",
+        "summary": "Add support for collecting Treasury, mining, and vault earnings into the Internal App Wallet",
+        "tags": [],
+        "wordCount": 77
+      }
+    },
+    {
+      "id": "mainnet-v160-released",
+      "title": "Mainnet v1.6.0 Released",
+      "summary": "Highlights include:",
+      "url": "https://argonnetwork.substack.com/p/mainnet-v160-released",
+      "publishedAt": "2026-11-19T19:35:31.228Z",
+      "author": "Blake Byrnes",
+      "categories": [],
+      "contentHtml": "<p>Highlights include:</p><ul><li><p>Market Stabilizers: introduce market stabilizer buys with rewards on chain for buying argons below target on uniswap</p></li><li><p>Crosschain support for storage proofs (in addition to receipt proofs)</p></li><li><p>Mining: allow efficient bidding process with secret max bids</p></li><li><p>Account Security<strong>:</strong> protect account exits with independent signers</p></li><li><p>Market Stabilizers: Repay liquids through stabilizer buys</p></li><li><p>Ethereum: contracts to support stabilizer buys via cross chain transfers</p></li><li><p>Ethereum: create a v4 pool that supports oracle history pricing and inflation removing fees when selling argons</p></li><li><p>Bitcoin: separate cosigner guarantees for liquids and locks so that liquids can be independently ratcheted</p></li></ul>",
+      "archiveMetadata": {
+        "title": "Mainnet v1.6.0 Released",
+        "summary": "Highlights include:",
+        "tags": [],
+        "wordCount": 95
+      }
+    },
+    {
+      "id": "desktop-v260-released",
+      "title": "Desktop v2.6.0 Released",
+      "summary": "Argon Desktop 2.6.0 introduces Market Stabilizers and a new mining auction model.",
+      "url": "https://argonnetwork.substack.com/p/desktop-v260-released",
+      "publishedAt": "2026-11-19T17:15:57.005Z",
+      "author": "Blake Byrnes",
+      "imageUrl": "https://substackcdn.com/image/fetch/$s_!eznq!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe36a9e3d-189b-47f7-a02b-975459c0c28a_1920x1155.png",
+      "categories": [],
+      "contentHtml": "<blockquote><p>Argon Desktop 2.6.0 introduces Market Stabilizers and a new mining auction model. Both arrive alongside Mainchain 1.6, and both change how participants can benefit from the network.</p></blockquote><h3>Market Stabilizers</h3><p>Argon already has a price stabilizer. It uses Bitcoin to burn excess stablecoin liquidity whenever demand falls. However, this mechanism is more of a long-term safety net. It operates outside the real-time market fluctuations of Uniswap, and its primary purpose is to ensure Argon can never collapse into a death-spiral. </p><p>We’ve long known Argon would benefit from short-term re-stabilization incentives.  In this new release, we’re addressing this need by adding a network funded “bonus” to purchases of ARGN that occur below the stablecoin’s target price.</p><p>We’ve made it very simple inside the Argon Desktop app to subscribe to these opportunities and buy under-target ARGNs directly through your connected Ethereum wallet.</p><div><figure><a href=\"https://substackcdn.com/image/fetch/$s_!eznq!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe36a9e3d-189b-47f7-a02b-975459c0c28a_1920x1155.png\" rel=\"noopener noreferrer\"><div><img src=\"https://substackcdn.com/image/fetch/$s_!eznq!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe36a9e3d-189b-47f7-a02b-975459c0c28a_1920x1155.png\" width=\"1456\" height=\"876\" alt=\"Image preview\" title=\"Image preview\" loading=\"lazy\" /><div><div></div></div></div></a></figure></div><p>The network allocates a bonus pool everyday from mining auction revenue that will match the discount amount ARGN is bought under target. Buyers can bid for their portion of the bonus pool, offering an opportunity to increase their profit by as much as double. See <a href=\"https://argon.network/docs/network-rules/market-stabilizers\" rel=\"noopener noreferrer\">Market Stabilizer docs</a>.</p><h3>Stabilizer Buys + Bitcoin Liquids</h3><p>For Bitcoin Liquid holders, these purchases have another added benefit: unlocking BTC from a Liquid with a best-price guarantee and a pay-back bonus of up to 5%.</p><p>As a reminder, a Bitcoin Liquid lets you lock up Bitcoin and receive newly minted ARGNs in return. To get your Bitcoin back, you repay the Liquid in ARGNs. The network burns the ARGNs you repay, taking them out of circulation.</p><p>When ARGN is below target, it takes more ARGNs to get the same Bitcoin back. That helps the network remove excess ARGNs, but it also gives you a reason to wait. If the price recovers, you could get the same Bitcoin back with fewer ARGNs.</p><p>With a <strong>Stabilizer Buy Liquid Paydown</strong>, you can buy those ARGNs today and commit them to getting back, say, 10% of your Bitcoin. The network holds your purchase out of circulation for 30 days. If the price recovers during that time, even briefly, you get the benefit. The network uses the fewest ARGNs it would have taken to repay during those 30 days.</p><p>At the end, you get that 10% of your Bitcoin back and keep any ARGNs you didn’t need for the repayment. And you ALSO get to participate in the Stabilizer Buy bonus pool with an additional match of 5% of the <strong>Liquid Paydown</strong> ARGNs used.</p><div><figure><a href=\"https://substackcdn.com/image/fetch/$s_!bhOh!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F796d7d8f-7d4f-4d6a-90f8-c2a1d39b6b58_1221x474.png\" rel=\"noopener noreferrer\"><div><img src=\"https://substackcdn.com/image/fetch/$s_!bhOh!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F796d7d8f-7d4f-4d6a-90f8-c2a1d39b6b58_1221x474.png\" width=\"1221\" height=\"474\" alt=\"Image preview\" title=\"Image preview\" loading=\"lazy\" /><div><div></div></div></div></a></figure></div><p>In this example, the paydown returned 0.0108884 BTC and 100 unused ARGNs to the wallet.</p><h3>Maximum Mining Bids</h3><p>Mining auctions have involved a lot of inefficient back and forth between bidding bots. One bid knocks another out, the losing bot submits a higher bid, and the process repeats. Each round adds transactions and fees.</p><p>With the new auction model, your bot submits a starting bid and commits to a secret maximum. As competitors enter, the system will automatically raise your bid to its best winning price. Your existing Starting Bid and Maximum Bid settings carry through to the new model.</p><h3>Other Fixes</h3><ul><li><p>Security patches</p></li><li><p>App-secret encryption using built-in keychains with biometric protection or passcodes</p></li><li><p>Removing stalled cross chain transfers</p></li><li><p>Ability to ratchet Liquids at different rates for the same underlying Bitcoin Locks (this could create confusing messages in the current system)</p></li></ul>",
+      "archiveMetadata": {
+        "title": "Desktop v2.6.0 Released",
+        "summary": "Argon Desktop 2.6.0 introduces Market Stabilizers and a new mining auction model.",
+        "tags": [],
+        "wordCount": 563
+      }
+    },
     {
       "id": "desktop-version-251-released",
       "title": "Desktop v2.5.1 Released",
