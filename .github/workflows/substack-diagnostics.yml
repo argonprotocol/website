@@ -1,0 +1,134 @@
+name: Substack request diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Compare public Substack requests
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFile } from 'node:child_process';
+          import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+          import { tmpdir } from 'node:os';
+          import { join } from 'node:path';
+          import { promisify } from 'node:util';
+
+          const run = promisify(execFile);
+          const userAgent = 'ArgonNetworkWebsite/1.0 (+https://argon.network)';
+          const directory = await mkdtemp(join(tmpdir(), 'substack-diagnostics-'));
+          const endpoints = [
+            { name: 'RSS', path: '/feed', accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8' },
+            { name: 'Archive', path: '/api/v1/archive?sort=new&limit=20', accept: 'application/json' },
+          ];
+          const results = [];
+          const curlVersion = (await run('curl', ['--version'])).stdout.split('\n')[0];
+          console.log(JSON.stringify({ nodeVersion: process.version, curlVersion }));
+
+          async function request(client, url, accept) {
+            if (client === 'Node') {
+              const response = await fetch(url, {
+                headers: { Accept: accept, 'User-Agent': userAgent },
+                signal: AbortSignal.timeout(30_000),
+              });
+              return { status: response.status, headers: response.headers, body: await response.text() };
+            }
+
+            const headerPath = join(directory, 'headers.txt');
+            const bodyPath = join(directory, 'body.txt');
+            const { stdout } = await run('curl', [
+              '--silent', '--show-error', '--location', '--max-time', '30',
+              '--header', `Accept: ${accept}`, '--user-agent', userAgent,
+              '--dump-header', headerPath, '--output', bodyPath,
+              '--write-out', '%{http_code} %{http_version}', url.toString(),
+            ], { timeout: 35_000 });
+            const [status, httpVersion] = stdout.trim().split(' ');
+            const headerBlock = (await readFile(headerPath, 'utf8')).trim().split(/\r?\n\r?\n/).at(-1);
+            const headers = new Headers();
+            for (const line of headerBlock.split(/\r?\n/).slice(1)) {
+              const colon = line.indexOf(':');
+              if (colon > 0) headers.append(line.slice(0, colon), line.slice(colon + 1).trim());
+            }
+            return { status: Number(status), httpVersion, headers, body: await readFile(bodyPath, 'utf8') };
+          }
+
+          function inspectBody(body) {
+            if (/<rss[\s>]/i.test(body)) {
+              return {
+                format: 'RSS',
+                newestTitle: body.match(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>/)?.[1],
+              };
+            }
+            try {
+              const data = JSON.parse(body);
+              const posts = Array.isArray(data) ? data : data?.posts;
+              return {
+                format: 'JSON',
+                postCount: Array.isArray(posts) ? posts.length : undefined,
+                newestTitle: posts?.[0]?.title,
+              };
+            } catch {
+              return {
+                format: /<html[\s>]/i.test(body) ? 'HTML' : 'Other',
+                preview: body.slice(0, 300).replace(/\s+/g, ' '),
+              };
+            }
+          }
+
+          try {
+            for (const endpoint of endpoints) {
+              for (const refresh of [false, true]) {
+                for (const client of ['Node', 'curl']) {
+                  if (results.length) await new Promise(resolve => setTimeout(resolve, 1_000));
+                  const url = new URL(endpoint.path, 'https://argonnetwork.substack.com');
+                  if (refresh) url.searchParams.set('refresh', Date.now().toString());
+                  const result = { client, endpoint: endpoint.name, mode: refresh ? 'With refresh parameter' : 'Plain URL', url: url.toString() };
+                  try {
+                    const response = await request(client, url, endpoint.accept);
+                    Object.assign(result, {
+                      status: response.status,
+                      httpVersion: response.httpVersion,
+                      headers: Object.fromEntries([...response.headers].filter(([name]) => [
+                        'content-type', 'server', 'cf-ray', 'cf-mitigated', 'cf-cache-status',
+                        'cache-control', 'age', 'retry-after', 'date',
+                      ].includes(name))),
+                      ...inspectBody(response.body),
+                    });
+                  } catch (error) {
+                    Object.assign(result, { status: 'Network error', format: 'Error', error: String(error), cause: String(error.cause ?? '') });
+                  }
+                  results.push(result);
+                  console.log(JSON.stringify(result));
+                }
+              }
+            }
+
+            const summary = [
+              '## Substack request diagnostics',
+              '',
+              'These public requests use the production User-Agent and Accept headers. Requests run sequentially, at least one second apart.',
+              '',
+              '| Client | Endpoint | URL | HTTP status | Response | Cloudflare mitigation |',
+              '| --- | --- | --- | --- | --- | --- |',
+              ...results.map(result => `| ${result.client} | ${result.endpoint} | ${result.mode} | ${result.status} | ${result.format} | ${result.headers?.['cf-mitigated'] ?? '—'} |`),
+              '',
+              'HTTP errors are recorded without stopping the comparisons. See the step log for response headers and article titles.',
+              '',
+            ].join('\n');
+            await writeFile(process.env.GITHUB_STEP_SUMMARY, summary);
+          } finally {
+            await rm(directory, { recursive: true, force: true });
+          }
+          NODE
