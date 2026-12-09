@@ -308,7 +308,8 @@ describe('Substack archive refresh', () => {
     vi.stubGlobal('fetch', fetch);
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await expect(fetchSubstackUpdates('https://example.com/feed', outputPath)).resolves.toEqual(existing);
-    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(fetch).toHaveBeenCalledTimes(5);
+    expect(fetch).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: 'api.rss2json.com' }), expect.anything());
     expect(warning).toHaveBeenCalledWith(expect.stringContaining('retry 3/3 in 20 seconds'));
     expect(await readFile(outputPath, 'utf8')).toBe(saved);
   });
@@ -428,6 +429,113 @@ describe('Substack archive refresh', () => {
       await writeFile(outputPath, saved);
       vi.stubGlobal('fetch', mockArchive(failure));
       vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      await expect(fetchSubstackUpdates('https://example.com/feed', outputPath)).resolves.toEqual(existing);
+      expect(await readFile(outputPath, 'utf8')).toBe(saved);
+    },
+  );
+});
+
+const rss2jsonFeed = {
+  status: 'ok',
+  feed: { url: 'https://example.com/feed', title: 'Argon Network', link: 'https://example.com/' },
+  items: [
+    {
+      title: 'New &amp; complete article', link: 'https://example.com/p/new-article',
+      pubDate: '2026-06-03 12:00:00', author: 'Caleb', categories: [], thumbnail: '',
+      enclosure: { link: 'https://example.com/cover.png' }, description: 'A <b>new</b> article.',
+      content: '<p>Full <strong>article</strong>.</p><script>unsafe()</script><p>Closing paragraph.</p>',
+    },
+    {
+      title: 'Updated release', link: 'https://example.com/p/post-0',
+      pubDate: '2026-06-02 12:00:00', author: '', categories: [], thumbnail: '',
+      enclosure: { link: 'https://example.com/small.png' }, description: 'New release summary',
+      content: '<p>Preview.</p>',
+    },
+  ],
+};
+
+describe('rss2json fallback', () => {
+  it.each(['RSS', 'archive'])('merges fresh posts with the full saved archive when %s fails', async failure => {
+    const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
+    temporaryDirectories.push(directory);
+    const outputPath = join(directory, 'updates.json');
+    const archived = {
+      id: 'archived', title: 'An older article', summary: 'Saved summary',
+      publishedAt: '2025-01-01T00:00:00Z', url: 'https://example.com/p/archived',
+      author: 'Caleb', categories: ['Milestones'], contentHtml: '<p>Saved full article.</p>',
+    };
+    const cached = {
+      ...archived, id: 'post-0', title: 'Original release', author: 'Blake',
+      publishedAt: '2026-06-02T12:00:00.123Z', imageUrl: 'https://example.com/full-cover.png',
+      archiveMetadata: { title: 'Original release', summary: 'Saved summary', tags: ['Milestones'], wordCount: 10 },
+    };
+    await writeFile(outputPath, JSON.stringify({ publication: 'Argon Network', items: [archived, cached] }));
+    const fetch = vi.fn(async (url: URL) => {
+      if (url.hostname === 'api.rss2json.com') {
+        expect(url.searchParams.get('rss_url')).toBe('https://example.com/feed');
+        return Response.json({ ...rss2jsonFeed, items: [...rss2jsonFeed.items, rss2jsonFeed.items[0]] });
+      }
+      if (failure === 'archive' && url.pathname === '/feed') return new Response(archiveRss);
+      return new Response('Blocked', { status: 403, statusText: 'Forbidden' });
+    });
+    vi.stubGlobal('fetch', fetch);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const result = await fetchSubstackUpdates('https://example.com/feed', outputPath);
+
+    expect(result.items.map(item => item.id)).toEqual(['new-article', 'post-0', 'archived']);
+    expect(result.items[0]).toMatchObject({
+      title: 'New & complete article', summary: 'A new article.', author: 'Caleb',
+      publishedAt: '2026-06-03T12:00:00.000Z', imageUrl: 'https://example.com/cover.png',
+      contentHtml: '<p>Full <strong>article</strong>.</p><p>Closing paragraph.</p>',
+    });
+    expect(result.items[1]).toMatchObject({
+      title: 'Updated release', author: 'Blake', categories: cached.categories,
+      publishedAt: cached.publishedAt, imageUrl: cached.imageUrl,
+      contentHtml: cached.contentHtml, archiveMetadata: cached.archiveMetadata,
+    });
+    expect(result.items[2]).toEqual(archived);
+    expect(result.subscribeUrl).toBe('https://example.com/subscribe');
+    expect(JSON.parse(await readFile(outputPath, 'utf8'))).toEqual(result);
+  });
+
+  it('creates a saved feed from rss2json when no archive exists', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
+    temporaryDirectories.push(directory);
+    vi.stubGlobal('fetch', vi.fn(async (url: URL) => {
+      return url.hostname === 'api.rss2json.com' ? Response.json(rss2jsonFeed) : new Response('', { status: 403 });
+    }));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const result = await fetchSubstackUpdates('https://example.com/feed', join(directory, 'updates.json'));
+    expect(result.items).toHaveLength(2);
+    expect(result.generatedAt).toBe('2026-09-10T00:00:00.000Z');
+  });
+
+  it.each(['HTTP error', 'API error', 'invalid JSON', 'empty feed', 'different feed', 'foreign article', 'missing content', 'empty content', 'invalid date'])(
+    'leaves the saved archive untouched after a fallback %s', async failure => {
+      const directory = await mkdtemp(join(tmpdir(), 'argon-substack-'));
+      temporaryDirectories.push(directory);
+      const outputPath = join(directory, 'updates.json');
+      const existing = { publication: 'Argon Network', generatedAt: '2026-01-01T00:00:00Z', items: [{ id: 'saved' }] };
+      const saved = JSON.stringify(existing);
+      await writeFile(outputPath, saved);
+      const data = structuredClone(rss2jsonFeed);
+      if (failure === 'API error') data.status = 'error';
+      if (failure === 'empty feed') data.items = [];
+      if (failure === 'different feed') data.feed.url = 'https://other.example/feed';
+      if (failure === 'foreign article') data.items[0].link = 'https://other.example/p/new-article';
+      if (failure === 'missing content') (data.items[0] as any).content = undefined;
+      if (failure === 'empty content') data.items[0].content = '<script>unsafe()</script>';
+      if (failure === 'invalid date') data.items[0].pubDate = 'invalid';
+      vi.stubGlobal('fetch', vi.fn(async (url: URL) => {
+        if (url.hostname !== 'api.rss2json.com') return new Response('', { status: 403 });
+        if (failure === 'HTTP error') return new Response('', { status: 503 });
+        if (failure === 'invalid JSON') return new Response('not JSON');
+        return Response.json(data);
+      }));
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
       await expect(fetchSubstackUpdates('https://example.com/feed', outputPath)).resolves.toEqual(existing);
       expect(await readFile(outputPath, 'utf8')).toBe(saved);
     },

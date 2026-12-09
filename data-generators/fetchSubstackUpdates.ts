@@ -323,14 +323,80 @@ async function fetchArchive(feed: SubstackUpdatesFeed, origin: string, timing: R
   return items.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
+async function fetchRss2JsonFeed(feedUrl: string, existingItems: SubstackUpdate[]): Promise<SubstackUpdatesFeed> {
+  const url = new URL('https://api.rss2json.com/v1/api.json');
+  url.searchParams.set('rss_url', feedUrl);
+  const response = await fetch(url, {
+    headers: { ...REQUEST_HEADERS, Accept: 'application/json' },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`rss2json request failed with ${response.status} ${response.statusText}.`);
+  const data = await response.json();
+  const requestedFeed = new URL(feedUrl);
+  if (data?.status !== 'ok' || typeof data.feed?.title !== 'string' || !data.feed.title.trim() || data.feed.url !== requestedFeed.href ||
+      !Array.isArray(data.items) || !data.items.length) {
+    throw new Error('rss2json did not return a valid feed with articles.');
+  }
+  const publicationUrl = new URL(data.feed.link);
+  if (publicationUrl.origin !== requestedFeed.origin || publicationUrl.username || publicationUrl.password) {
+    throw new Error('rss2json returned a different publication.');
+  }
+  const items = new Map(existingItems.map(item => [item.id, item]));
+  for (const item of data.items) {
+    if (!item || typeof item.link !== 'string' || typeof item.title !== 'string' ||
+        typeof item.pubDate !== 'string' || typeof item.content !== 'string') {
+      throw new Error('rss2json returned an incomplete article.');
+    }
+    const articleUrl = new URL(item.link);
+    if (articleUrl.origin !== publicationUrl.origin || articleUrl.username || articleUrl.password ||
+        !/^\/p\/[a-z0-9][a-z0-9_-]*$/.test(articleUrl.pathname)) {
+      throw new Error('rss2json returned an invalid article URL.');
+    }
+    const id = itemId(articleUrl.pathname);
+    const cached = items.get(id);
+    const title = stripHtml(item.title);
+    const publishedAt = new Date(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(item.pubDate)
+      ? `${item.pubDate.replace(' ', 'T')}Z` : item.pubDate);
+    const contentHtml = sanitizeArticleHtml(item.content);
+    const fullContent = stripHtml(contentHtml);
+    if (!title || !fullContent || Number.isNaN(publishedAt.valueOf())) {
+      throw new Error('rss2json returned invalid article content or publication date.');
+    }
+    const categories = asArray(item.categories).map(text).filter(Boolean);
+    const samePublicationSecond = cached &&
+      Math.floor(Date.parse(cached.publishedAt) / 1000) === Math.floor(publishedAt.valueOf() / 1000);
+    items.set(id, {
+      ...cached,
+      id,
+      title,
+      summary: stripHtml(text(item.description)) || cached?.summary || fullContent.slice(0, 220),
+      url: articleUrl.href,
+      publishedAt: samePublicationSecond ? cached.publishedAt : publishedAt.toISOString(),
+      author: text(item.author) || cached?.author || '',
+      imageUrl: cached?.imageUrl || text(item.enclosure?.link) || text(item.thumbnail) || undefined,
+      categories: categories.length ? categories : cached?.categories ?? [],
+      // RSS can contain a preview while the saved archive has the full article.
+      contentHtml: cached && stripHtml(cached.contentHtml).length > fullContent.length ? cached.contentHtml : contentHtml,
+    });
+  }
+  console.log(`Merged ${data.items.length} rss2json articles with the saved archive (${items.size} total).`);
+  return {
+    publication: text(data.feed.title),
+    publicationUrl: publicationUrl.href,
+    subscribeUrl: `${publicationUrl.href.replace(/\/$/, '')}/subscribe`,
+    generatedAt: new Date().toISOString(),
+    items: [...items.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+  };
+}
+
 export default async function fetchSubstackUpdates(
   feedUrl = process.env.SUBSTACK_FEED_URL || DEFAULT_FEED_URL,
   outputPath = OUTPUT_PATH,
 ): Promise<SubstackUpdatesFeed> {
   let feed: SubstackUpdatesFeed;
+  let existingItems: SubstackUpdate[] = [];
   const timing: RequestTiming = { nextRequestAt: 0 };
   try {
-    let existingItems: SubstackUpdate[] = [];
     try {
       const existing = JSON.parse(await readFile(outputPath, 'utf8')) as SubstackUpdatesFeed;
       if (Array.isArray(existing.items)) {
@@ -347,7 +413,13 @@ export default async function fetchSubstackUpdates(
     console.log(`Found ${feed.items.length} articles in RSS. Checking the full archive…`);
     feed.items = await fetchArchive(feed, requestUrl.origin, timing, existingItems);
   } catch (error) {
-    return loadExistingFeed(error, outputPath);
+    console.warn('Direct Substack refresh failed; trying rss2json.', error);
+    try {
+      feed = await fetchRss2JsonFeed(feedUrl, existingItems);
+    } catch (fallbackError) {
+      console.warn('Unable to refresh articles through rss2json.', fallbackError);
+      return loadExistingFeed(error, outputPath);
+    }
   }
 
   await mkdir(dirname(outputPath), { recursive: true });

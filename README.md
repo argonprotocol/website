@@ -21,8 +21,19 @@ yarn publish:production
 
 `publish:production` only publishes the existing `dist-production` directory.
 Run it after a successful production build. The workflow stops before publishing
-if a data command or the build fails. The Substack generator can use its existing
-feed if its refresh fails, as before.
+if a data command or the build fails.
+
+The Substack generator first requests the RSS feed and full archive directly.
+If that refresh fails, it requests the publication's feed through rss2json and
+merges the latest posts into the saved archive. It sanitizes the article HTML,
+keeps posts outside rss2json's latest-10-post response, and preserves saved tags
+when the RSS feed omits them. A shorter RSS preview does not replace a saved
+full article. Older posts still need a successful direct archive refresh to
+receive edits. If both sources fail, the saved feed stays unchanged.
+
+The fallback uses the public rss2json endpoint and does not need an API key.
+The manually triggered `substack-diagnostics.yml` workflow can test either direct
+Substack requests or rss2json access from a GitHub-hosted runner.
 
 The workflow caches downloaded Yarn packages for both repositories, keyed by
 their lockfiles and Yarn settings. It still installs dependencies and generates
