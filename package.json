@@ -19,7 +19,7 @@
     "predeploy:production": "npm run build:production && npm run predeploy-clean-cache",
     "predeploy-clean-cache": "rm -rf node_modules/.cache/gh-pages",
     "deploy": "npm run deploy:production",
-    "deploy:staging": "yarn update-data:local && npm run predeploy:staging && node build/deploy.mjs staging",
+    "deploy:staging": "yarn update-data:local && yarn update-data:substack && npm run predeploy:staging && node build/deploy.mjs staging",
     "deploy:production": "yarn update-data:local && yarn update-data:substack && npm run predeploy:production && node build/deploy.mjs production",
     "publish:production": "node build/deploy.mjs production",
     "type-check": "vue-tsc --build --force",
