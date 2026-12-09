@@ -192,4 +192,31 @@ Vue.onMounted(async () => {
 .ArticleBody :deep(iframe) {
   @apply my-8 aspect-video h-auto w-full rounded-lg;
 }
+
+.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"])) {
+  @apply my-5 grid gap-x-3 text-sm leading-6 text-slate-500;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+}
+
+.ArticleBody :deep(div:has(> a[href="#footnote-anchor-1"])) {
+  @apply mt-12 border-t border-slate-300 pt-6;
+}
+
+.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"]) > a) {
+  @apply font-semibold text-inherit no-underline;
+}
+
+.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"]) p) {
+  @apply mb-3 mt-0;
+}
+
+.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"]) p:last-child) {
+  @apply mb-0;
+}
+
+.ArticleBody :deep(a[href^="#footnote-"]:not([href^="#footnote-anchor-"])) {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+}
 </style>
