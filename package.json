@@ -20,7 +20,7 @@
     "predeploy-clean-cache": "rm -rf node_modules/.cache/gh-pages",
     "deploy": "npm run deploy:production",
     "deploy:staging": "yarn update-data:local && npm run predeploy:staging && node build/deploy.mjs staging",
-    "deploy:production": "yarn update-data:local && npm run predeploy:production && node build/deploy.mjs production",
+    "deploy:production": "yarn update-data:local && yarn update-data:substack && npm run predeploy:production && node build/deploy.mjs production",
     "publish:production": "node build/deploy.mjs production",
     "type-check": "vue-tsc --build --force",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",

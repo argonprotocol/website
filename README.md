@@ -41,9 +41,10 @@ the Apps runtime client on every run. A cache miss downloads the required
 packages normally. Full builds keep documentation calculators and shared assets
 consistent with the latest network snapshot.
 
-The existing `deploy:production` and `deploy:staging` commands retain their
-refresh, build, and publish behavior for manual use. The workflow uses the
-separate commands above so it does not refresh network data twice.
+For manual use, `yarn deploy:production` refreshes network data and Substack
+updates, then builds and publishes the site. `yarn deploy:staging` refreshes
+network data, then builds and publishes the staging site. The workflow uses the
+separate commands above so each data refresh runs only once.
 
 ## Generated page HTML
 
