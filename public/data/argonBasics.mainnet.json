@@ -1,31 +1,31 @@
 {
-  "lastUpdatedAt": "2026-12-08T12:49:10.568Z",
-  "currentBlockNumber": 1034761,
+  "lastUpdatedAt": "2026-12-08T16:30:51.947Z",
+  "currentBlockNumber": 1034982,
   "activeArgonotStakes": 616667,
-  "treasuryRewardsPoolMicrogons": "853192081387n",
+  "treasuryRewardsPoolMicrogons": "854179790387n",
   "baseMicrogonsMinedPerBlock": "3750000n",
   "baseMicronotsMinedPerBlock": "3750000n",
   "microgonsInCirculation": {
     "fromBitcoin": "0n",
-    "fromMining": "2045333552732n",
-    "total": "2045333552732n"
+    "fromMining": "2041004403036n",
+    "total": "2041004403036n"
   },
-  "micronotsInCirculation": "2533586644084n",
+  "micronotsInCirculation": "2534415394084n",
   "usdForArgon": 0.404,
   "usdTargetForArgon": 1.069,
   "usdForArgonot": 1.083,
-  "usdForBtc": 47692.154,
-  "totalMarketValueUsd": 4930338.614025504,
-  "restabilizationLeverage": 46.3,
-  "miningTDR": 12.67,
-  "miningAPR": 462.53539916287207,
-  "miningAPY": 7685.968526165498,
+  "usdForBtc": 46357.179,
+  "totalMarketValueUsd": 4926608.286167237,
+  "restabilizationLeverage": 45.1,
+  "miningTDR": 11.74,
+  "miningAPR": 428.6542526277537,
+  "miningAPY": 5656.745050146516,
   "mining": {
-    "activeSeatCount": 171,
-    "nextEpochSeatCount": 158,
-    "activeBidCostsUsd": 105375.57739405401,
-    "activeBlockRewardsUsd": 139438.08906700817,
-    "currentMicronotsForBid": "410405670n",
+    "activeSeatCount": 168,
+    "nextEpochSeatCount": 154,
+    "activeBidCostsUsd": 104153.60258612673,
+    "activeBlockRewardsUsd": 133756.01638992017,
+    "currentMicronotsForBid": "420144764n",
     "baseMicrogonRewardsPerBlock": "3749999n",
     "baseMicronotRewardsPerBlock": "3749999n"
   },
@@ -36,11 +36,11 @@
   "vaulting": {
     "count": 54,
     "eligibleBondCapital": 448199,
-    "valueInVaults": 252545.92011250166,
+    "valueInVaults": 245476.78061217398,
     "bitcoinLocked": 5.29533081,
     "bitcoinTxnCount": 241,
     "epochEarnings": 18312.23239649667,
-    "argonBurnCapacity": 94643401.8927848
+    "argonBurnCapacity": 91994190.96723261
   },
   "bitcoinAPR": 129.59,
   "bitcoinAPY": 129.58600177168162
