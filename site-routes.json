@@ -306,6 +306,16 @@
       "clientOnly": false
     },
     {
+      "path": "/updates/the-future-of-civilization-depends",
+      "canonicalPath": "/updates/the-future-of-civilization-depends",
+      "clientOnly": false
+    },
+    {
+      "path": "/updates/mainnet-v170-released",
+      "canonicalPath": "/updates/mainnet-v170-released",
+      "clientOnly": false
+    },
+    {
       "path": "/updates/desktop-v270-released",
       "canonicalPath": "/updates/desktop-v270-released",
       "clientOnly": false
@@ -611,5 +621,5 @@
       "clientOnly": false
     }
   ],
-  "renderedAt": "2026-12-09T20:13:56.673Z"
+  "renderedAt": "2026-12-09T21:08:59.426Z"
 }
