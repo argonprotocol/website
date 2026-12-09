@@ -1,5 +1,18 @@
 # Repository Instructions
 
+## Mandatory approval before commits and publication
+
+- Before committing, pushing, merging, publishing, deploying, or triggering
+  a deployment workflow, ask the user in chat and wait for explicit approval.
+- Approval to implement, edit, test, or build does not authorize those actions.
+- Approval covers only the exact changes, actions, and destination presented.
+  Earlier approval does not carry forward to follow-up changes.
+- Automatic tool approvals do not count as user approval.
+- This applies to shell commands, APIs, connectors, browser actions, and
+  indirect actions that trigger publication.
+- Present the change summary and validation results before asking.
+- If approval is absent or unclear, stop and ask.
+
 ## Communicating clearly
 
 Apply these rules to all writing created or edited for this repository, including documentation, website copy, code comments, and messages about the work.

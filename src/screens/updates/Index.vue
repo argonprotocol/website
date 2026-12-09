@@ -2,7 +2,7 @@
   <div class="Updates Screen min-h-screen bg-[var(--bg-color)] text-slate-800">
     <TopBar mode="light" />
 
-    <main class="mx-auto w-full max-w-6xl px-5 pb-20 pt-14 md:px-10 md:pt-16 lg:px-12 lg:pt-20">
+    <main class="mx-auto w-full max-w-4xl px-5 pb-20 pt-14 md:px-10 md:pt-16 lg:pt-20">
       <header>
         <h1 class="text-sm font-bold uppercase tracking-[0.16em] text-argon-700">Featured update</h1>
       </header>
@@ -24,10 +24,10 @@
           :to="updatePath(featuredArticle)"
           class="group mt-3 block no-underline! md:mt-4"
         >
-          <h2 class="max-w-4xl font-serif text-4xl leading-tight text-slate-900 group-hover:text-argon-800 md:text-6xl">
+          <h2 class="font-serif text-4xl leading-tight text-black md:text-6xl">
             {{ featuredArticle.title }}
           </h2>
-          <time class="mt-3 block text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+          <time class="mt-3 block text-sm uppercase tracking-[0.08em] text-slate-500">
             {{ new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(featuredArticle.publishedAt)) }}
           </time>
           <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 md:text-lg">

@@ -23,7 +23,7 @@
             <time class="text-slate-500">{{ new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(article.publishedAt)) }}</time>
             <span v-if="article.author" class="text-slate-500">By {{ article.author }}</span>
           </div>
-          <p v-if="article.summary" class="mt-5 text-lg leading-relaxed text-slate-600 md:text-xl">
+          <p v-if="article.summary" class="mt-5 text-lg leading-relaxed italic text-slate-600">
             {{ article.summary }}
           </p>
         </header>
@@ -116,7 +116,7 @@ Vue.onMounted(async () => {
 @reference "../../main.css";
 
 .ArticleBody {
-  @apply mt-10 text-base leading-8 text-slate-700 md:text-lg;
+  @apply mt-10 text-lg leading-8 text-slate-700;
 }
 
 .ArticleBody :deep(h2) {
@@ -193,28 +193,28 @@ Vue.onMounted(async () => {
   @apply my-8 aspect-video h-auto w-full rounded-lg;
 }
 
-.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"])) {
+.ArticleBody :deep(div:has(> a[href*="#footnote-anchor-"])) {
   @apply my-5 grid gap-x-3 text-sm leading-6 text-slate-500;
   grid-template-columns: 1.5rem minmax(0, 1fr);
 }
 
-.ArticleBody :deep(div:has(> a[href="#footnote-anchor-1"])) {
+.ArticleBody :deep(div:has(> a[href$="#footnote-anchor-1"])) {
   @apply mt-12 border-t border-slate-300 pt-6;
 }
 
-.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"]) > a) {
+.ArticleBody :deep(div:has(> a[href*="#footnote-anchor-"]) > a) {
   @apply font-semibold text-inherit no-underline;
 }
 
-.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"]) p) {
+.ArticleBody :deep(div:has(> a[href*="#footnote-anchor-"]) p) {
   @apply mb-3 mt-0;
 }
 
-.ArticleBody :deep(div:has(> a[href^="#footnote-anchor-"]) p:last-child) {
+.ArticleBody :deep(div:has(> a[href*="#footnote-anchor-"]) p:last-child) {
   @apply mb-0;
 }
 
-.ArticleBody :deep(a[href^="#footnote-"]:not([href^="#footnote-anchor-"])) {
+.ArticleBody :deep(a[href*="#footnote-"]:not([href*="#footnote-anchor-"])) {
   font-size: 0.75em;
   line-height: 0;
   vertical-align: super;
