@@ -2,6 +2,14 @@ name: Substack request diagnostics
 
 on:
   workflow_dispatch:
+    inputs:
+      provider:
+        description: Feed provider to test
+        type: choice
+        default: substack
+        options:
+          - substack
+          - rss2json
 
 permissions:
   contents: read
@@ -17,6 +25,7 @@ jobs:
           node-version: "24"
 
       - name: Compare public Substack requests
+        if: inputs.provider == 'substack'
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -131,4 +140,64 @@ jobs:
           } finally {
             await rm(directory, { recursive: true, force: true });
           }
+          NODE
+
+      - name: Verify rss2json feed and complete article content
+        if: inputs.provider == 'rss2json'
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { writeFile } from 'node:fs/promises';
+
+          const url = new URL('https://api.rss2json.com/v1/api.json');
+          url.searchParams.set('rss_url', 'https://argonnetwork.substack.com/feed');
+          const response = await fetch(url, {
+            headers: { Accept: 'application/json', 'User-Agent': 'ArgonNetworkWebsite/1.0 (+https://argon.network)' },
+            signal: AbortSignal.timeout(30_000),
+          });
+          const body = await response.text();
+          let data;
+          try {
+            data = JSON.parse(body);
+          } catch {}
+          const items = Array.isArray(data?.items) ? data.items : [];
+          const article = items.find(item => item.link === 'https://argonnetwork.substack.com/p/the-future-of-civilization-depends');
+          const content = typeof article?.content === 'string' ? article.content : '';
+          const text = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+          const hasClosingParagraph = text.includes('they will help secure the future of crypto.');
+          const hasFinalFootnote = content.includes('https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final');
+          const result = {
+            nodeVersion: process.version,
+            httpStatus: response.status,
+            apiStatus: data?.status,
+            itemCount: items.length,
+            newestTitle: items[0]?.title,
+            articleTitle: article?.title,
+            publishedAt: article?.pubDate,
+            contentCharacters: content.length,
+            hasClosingParagraph,
+            hasFinalFootnote,
+            message: data?.message,
+            ...(data ? {} : { responsePreview: body.slice(0, 300) }),
+          };
+          console.log(JSON.stringify(result));
+          await writeFile(process.env.GITHUB_STEP_SUMMARY, [
+            '## rss2json GitHub runner test',
+            '',
+            `- HTTP status: ${result.httpStatus}`,
+            `- API status: ${result.apiStatus ?? 'Invalid JSON'}`,
+            `- Articles returned: ${result.itemCount}`,
+            `- Requested article found: ${Boolean(article)}`,
+            `- Article HTML characters: ${result.contentCharacters}`,
+            `- Closing paragraph present: ${hasClosingParagraph}`,
+            `- Final footnote present: ${hasFinalFootnote}`,
+            '',
+          ].join('\n'));
+          assert.ok(response.ok, `rss2json returned HTTP ${response.status}`);
+          assert.equal(data?.status, 'ok', data?.message);
+          assert.ok(article, 'The latest Argon article is missing.');
+          assert.ok(content.length > 10_000, 'Article content is unexpectedly short.');
+          assert.ok(hasClosingParagraph, 'The closing paragraph is missing.');
+          assert.ok(hasFinalFootnote, 'The final footnote is missing.');
           NODE
