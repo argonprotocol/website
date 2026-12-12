@@ -10,6 +10,7 @@ on:
         options:
           - substack
           - rss2json
+          - corsdev
 
 permissions:
   contents: read
@@ -200,4 +201,120 @@ jobs:
           assert.ok(content.length > 10_000, 'Article content is unexpectedly short.');
           assert.ok(hasClosingParagraph, 'The closing paragraph is missing.');
           assert.ok(hasFinalFootnote, 'The final footnote is missing.');
+          NODE
+
+      - name: Verify cors.dev feed and complete article content
+        if: inputs.provider == 'corsdev'
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { writeFile } from 'node:fs/promises';
+
+          const feedUrl = 'https://argonnetwork.substack.com/feed';
+          const proxyUrl = 'https://proxy.cors.dev/' + feedUrl;
+          const result = { nodeVersion: process.version, proxyUrl, articles: [], checks: {} };
+
+          try {
+            const response = await fetch(proxyUrl, {
+              headers: {
+                Accept: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8',
+                'User-Agent': 'ArgonNetworkWebsite/1.0 (+https://argon.network)',
+              },
+              signal: AbortSignal.timeout(30_000),
+            });
+            const body = await response.text();
+            result.httpStatus = response.status;
+            result.responseBytes = Buffer.byteLength(body);
+            result.headers = Object.fromEntries([...response.headers].filter(([name]) => [
+              'content-type', 'cache-control', 'age', 'last-modified', 'date',
+              'cf-cache-status', 'x-cors-cache-status', 'x-cors-cache-reason',
+              'x-cors-source', 'retry-after',
+            ].includes(name)));
+            if (!response.ok) result.responsePreview = body.slice(0, 300);
+            assert.ok(response.ok, 'cors.dev returned HTTP ' + response.status);
+
+            const parser = `
+          import json
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.fromstring(sys.stdin.buffer.read())
+          channel = root.find("channel") if root.tag == "rss" else None
+          if channel is None:
+              raise ValueError("Response is not an RSS feed.")
+          print(json.dumps({
+              "publication": channel.findtext("title", default=""),
+              "publicationUrl": channel.findtext("link", default=""),
+              "items": [{
+                  "title": item.findtext("title", default=""),
+                  "url": item.findtext("link", default=""),
+                  "publishedAt": item.findtext("pubDate", default=""),
+                  "contentHtml": item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded", default=""),
+              } for item in channel.findall("item")],
+          }))
+          `;
+            let feed;
+            try {
+              feed = JSON.parse(execFileSync('python3', ['-c', parser], {
+                input: body, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
+              }));
+            } catch (error) {
+              result.responsePreview = body.slice(0, 300);
+              throw new Error('cors.dev did not return valid RSS.', { cause: error });
+            }
+            result.publication = feed.publication;
+            result.articleCount = feed.items.length;
+            result.articles = feed.items.map(({ title, url, publishedAt, contentHtml }) => ({
+              title, url, publishedAt, contentCharacters: contentHtml.length,
+            }));
+            const releases = ['mainnet-v181-released', 'desktop-281-released'].map(slug => {
+              const article = feed.items.find(item => item.url === 'https://argonnetwork.substack.com/p/' + slug);
+              return Boolean(article?.contentHtml.trim() && Number.isFinite(Date.parse(article.publishedAt)));
+            });
+            const article = feed.items.find(item => item.url === 'https://argonnetwork.substack.com/p/the-future-of-civilization-depends');
+            const content = article?.contentHtml ?? '';
+            const text = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+            result.checks = {
+              'Feed belongs to Argon': new URL(feed.publicationUrl).origin === new URL(feedUrl).origin,
+              'Feed contains articles': feed.items.length > 0,
+              'Mainnet v1.8.1 has content and a publication date': releases[0],
+              'Desktop 2.8.1 has content and a publication date': releases[1],
+              'AI article has more than 10,000 HTML characters': content.length > 10_000,
+              'AI article includes its closing paragraph': text.includes('they will help secure the future of crypto.'),
+              'AI article includes its final footnote': content.includes('https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final'),
+            };
+            for (const [description, passed] of Object.entries(result.checks)) {
+              assert.ok(passed, description + ': failed.');
+            }
+          } catch (error) {
+            result.error = error.message;
+            throw error;
+          } finally {
+            console.log(JSON.stringify(result, null, 2));
+            const summary = [
+              '## cors.dev GitHub runner test',
+              '',
+              '- HTTP status: ' + (result.httpStatus ?? 'Request failed'),
+              '- Articles returned: ' + (result.articleCount ?? 0),
+              ...Object.entries(result.checks).map(([description, passed]) =>
+                '- ' + description + ': ' + (passed ? 'PASS' : 'FAIL')),
+              ...(result.error ? ['- Error: ' + result.error] : []),
+              '',
+              '### Response headers',
+              '',
+              '```json',
+              JSON.stringify(result.headers ?? {}, null, 2),
+              '```',
+              '',
+              '### Articles returned',
+              '',
+              '```json',
+              JSON.stringify(result.articles, null, 2),
+              '```',
+              '',
+            ];
+            await writeFile(process.env.GITHUB_STEP_SUMMARY, summary.join('\n'));
+          }
           NODE
