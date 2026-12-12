@@ -1,31 +1,31 @@
 {
-  "lastUpdatedAt": "2026-12-11T10:17:41.551Z",
-  "currentBlockNumber": 1038928,
-  "activeArgonotStakes": 616667,
-  "treasuryRewardsPoolMicrogons": "855609962387n",
+  "lastUpdatedAt": "2026-12-12T03:26:46.279Z",
+  "currentBlockNumber": 1039957,
+  "activeArgonotStakes": 616167,
+  "treasuryRewardsPoolMicrogons": "856534931387n",
   "baseMicrogonsMinedPerBlock": "3750000n",
   "baseMicronotsMinedPerBlock": "3750000n",
   "microgonsInCirculation": {
     "fromBitcoin": "0n",
-    "fromMining": "2048468507832n",
-    "total": "2048468507832n"
+    "fromMining": "2047395528334n",
+    "total": "2047395528334n"
   },
-  "micronotsInCirculation": "2549201644084n",
+  "micronotsInCirculation": "2553060394084n",
   "usdForArgon": 0.404,
   "usdTargetForArgon": 1.069,
-  "usdForArgonot": 0.9,
-  "usdForBtc": 46932.007,
-  "totalMarketValueUsd": 4484096.759109223,
-  "restabilizationLeverage": 45.5,
-  "miningTDR": 9.64,
-  "miningAPR": 351.87748799517885,
-  "miningAPY": 2776.9926483301438,
+  "usdForArgonot": 0.97,
+  "usdForBtc": 47380.545,
+  "totalMarketValueUsd": 4665137.638471414,
+  "restabilizationLeverage": 45.9,
+  "miningTDR": 10.18,
+  "miningAPR": 371.6289088717157,
+  "miningAPY": 3343.3663550131378,
   "mining": {
     "activeSeatCount": 165,
-    "nextEpochSeatCount": 146,
-    "activeBidCostsUsd": 97816.13827739074,
-    "activeBlockRewardsUsd": 119017.91280801922,
-    "currentMicronotsForBid": "194763755n",
+    "nextEpochSeatCount": 142,
+    "activeBidCostsUsd": 96563.85729694598,
+    "activeBlockRewardsUsd": 117700.2469830125,
+    "currentMicronotsForBid": "489033815n",
     "baseMicrogonRewardsPerBlock": "3749999n",
     "baseMicronotRewardsPerBlock": "3749999n"
   },
@@ -36,12 +36,12 @@
   "vaulting": {
     "count": 54,
     "eligibleBondCapital": 453538,
-    "valueInVaults": 248520.68729268067,
+    "valueInVaults": 250895.84614833668,
     "bitcoinLocked": 5.29533081,
     "bitcoinTxnCount": 241,
     "epochEarnings": 22095.124203995285,
-    "argonBurnCapacity": 93134916.9118806
+    "argonBurnCapacity": 94025024.79418144
   },
-  "bitcoinAPR": 128.92,
-  "bitcoinAPY": 129.96305232923237
+  "bitcoinAPR": 128.7,
+  "bitcoinAPY": 130.27218346463013
 }
