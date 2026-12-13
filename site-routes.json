@@ -306,16 +306,6 @@
       "clientOnly": false
     },
     {
-      "path": "/updates/mainnet-v181-released",
-      "canonicalPath": "/updates/mainnet-v181-released",
-      "clientOnly": false
-    },
-    {
-      "path": "/updates/desktop-281-released",
-      "canonicalPath": "/updates/desktop-281-released",
-      "clientOnly": false
-    },
-    {
       "path": "/updates/the-future-of-civilization-depends",
       "canonicalPath": "/updates/the-future-of-civilization-depends",
       "clientOnly": false
@@ -631,5 +621,5 @@
       "clientOnly": false
     }
   ],
-  "renderedAt": "2026-12-13T07:46:41.069Z"
+  "renderedAt": "2026-12-13T23:11:30.443Z"
 }
