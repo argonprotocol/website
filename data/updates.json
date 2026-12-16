@@ -2,8 +2,19 @@
   "publication": "Argon Network",
   "publicationUrl": "https://argonnetwork.substack.com/",
   "subscribeUrl": "https://argonnetwork.substack.com/subscribe",
-  "generatedAt": "2026-12-16T17:40:49.792Z",
+  "generatedAt": "2026-12-16T22:23:34.657Z",
   "items": [
+    {
+      "id": "desktop-v290-released",
+      "title": "Desktop v2.9.0 Released",
+      "summary": "Features include:",
+      "url": "https://argonnetwork.substack.com/p/desktop-v290-released",
+      "publishedAt": "2026-12-16T13:38:12.000Z",
+      "author": "Blake Byrnes",
+      "imageUrl": "https://substackcdn.com/image/fetch/$s_!IFxa!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Faee51723-0aa1-4cd0-9c29-718de9390ec6_202x202.png",
+      "categories": [],
+      "contentHtml": "<p>Features include:</p><ul><li><p>Add Network Commitments to manage earnings and plan withdrawals</p></li></ul><ul><li><p>Renew Bitcoin in your own vault with a single approval</p></li><li><p>Fix stuck Bitcoin returns and missing bond history</p></li><li><p>Make Stabilizer purchase costs and minimums clearer</p></li><li><p>Improve server installation reliability</p></li></ul>"
+    },
     {
       "id": "mainnet-v181-released",
       "title": "Mainnet v1.8.1 Released",
@@ -183,8 +194,7 @@
           "Desktop Releases"
         ],
         "wordCount": 73
-      },
-      "imageUrl": "https://substackcdn.com/image/fetch/$s_!IFxa!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Faee51723-0aa1-4cd0-9c29-718de9390ec6_202x202.png"
+      }
     },
     {
       "id": "new-argon-desktop-release-241",
