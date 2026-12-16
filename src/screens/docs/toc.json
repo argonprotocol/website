@@ -261,6 +261,11 @@
     "base": "/network-rules",
     "items": [
       {
+        "title": "Account Commitments",
+        "link": "/account-commitments",
+        "isActive": true
+      },
+      {
         "title": "Market Stabilizers",
         "link": "/market-stabilizers",
         "isActive": true
