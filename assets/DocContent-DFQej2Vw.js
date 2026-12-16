@@ -1,0 +1,1 @@
+import{_ as o,o as t,c as n,n as s}from"./index-Hw4IFIhC.js";const c={},r={class:"DocContent Component mt-5"};function a(e,_){return t(),n("div",r,[s(e.$slots,"default",{},void 0,!0)])}const l=o(c,[["render",a],["__scopeId","data-v-ab4863b1"],["__file","/Users/blakebyrnes/Projects/argon/website/src/screens/docs/DocContent.vue"]]);export{l as default};
