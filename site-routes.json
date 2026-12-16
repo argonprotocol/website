@@ -256,6 +256,11 @@
       "clientOnly": false
     },
     {
+      "path": "/docs/network-rules/account-commitments",
+      "canonicalPath": "/docs/network-rules/account-commitments",
+      "clientOnly": false
+    },
+    {
       "path": "/docs/network-rules/market-stabilizers",
       "canonicalPath": "/docs/network-rules/market-stabilizers",
       "clientOnly": false
@@ -631,5 +636,5 @@
       "clientOnly": false
     }
   ],
-  "renderedAt": "2026-12-15T07:59:54.798Z"
+  "renderedAt": "2026-12-16T17:41:02.754Z"
 }
