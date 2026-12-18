@@ -1,21 +1,21 @@
 {
-  "lastUpdatedAt": "2026-12-18T08:50:08.178Z",
-  "currentBlockNumber": 1103029,
+  "lastUpdatedAt": "2026-12-18T15:37:34.218Z",
+  "currentBlockNumber": 1103437,
   "activeArgonotStakes": 0,
   "treasuryRewardsPoolMicrogons": "457858753n",
   "baseMicrogonsMinedPerBlock": "3750000n",
   "baseMicronotsMinedPerBlock": "3750000n",
   "microgonsInCirculation": {
     "fromBitcoin": "20145301964n",
-    "fromMining": "2041779435861n",
-    "total": "2061924737825n"
+    "fromMining": "2043309435861n",
+    "total": "2063454737825n"
   },
-  "micronotsInCirculation": "2424690102885n",
+  "micronotsInCirculation": "2426220102885n",
   "usdForArgon": 1.045,
   "usdTargetForArgon": 1.049,
   "usdForArgonot": 0.156,
   "usdForBtc": 73494.795,
-  "totalMarketValueUsd": 2541217.3286236688,
+  "totalMarketValueUsd": 2543056.461410403,
   "restabilizationLeverage": 31.3,
   "miningTDR": 4218170.95,
   "miningAPR": 153963239.68324667,
@@ -23,8 +23,8 @@
   "mining": {
     "activeSeatCount": 100,
     "nextEpochSeatCount": 100,
-    "activeBidCostsUsd": 0.4272002682817685,
-    "activeBlockRewardsUsd": 66248.61774013194,
+    "activeBidCostsUsd": 0.4196003726051309,
+    "activeBlockRewardsUsd": 65070.05438020829,
     "currentMicronotsForBid": "10000n",
     "baseMicrogonRewardsPerBlock": "3750000n",
     "baseMicronotRewardsPerBlock": "3750000n"
