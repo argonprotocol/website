@@ -1,22 +1,22 @@
 {
-  "lastUpdatedAt": "2026-12-23T14:23:36.602Z",
-  "currentBlockNumber": 1056454,
+  "lastUpdatedAt": "2026-12-23T20:05:40.967Z",
+  "currentBlockNumber": 1056796,
   "activeArgonotStakes": 932112,
   "treasuryRewardsPoolMicrogons": "866624016387n",
   "baseMicrogonsMinedPerBlock": "3750000n",
   "baseMicronotsMinedPerBlock": "3750000n",
   "microgonsInCirculation": {
-    "fromBitcoin": "105716715135n",
-    "fromMining": "2057033281162n",
-    "total": "2162749996297n"
+    "fromBitcoin": "104876668484n",
+    "fromMining": "2058315781162n",
+    "total": "2163192449646n"
   },
-  "micronotsInCirculation": "2614873062898n",
+  "micronotsInCirculation": "2616155562898n",
   "usdForArgon": 0.638,
   "usdTargetForArgon": 1.068,
   "usdForArgonot": 0.822,
-  "usdForBtc": 46771.339,
-  "totalMarketValueUsd": 4459242.881116574,
-  "restabilizationLeverage": 43.3,
+  "usdForBtc": 47109.409,
+  "totalMarketValueUsd": 4460769.635990127,
+  "restabilizationLeverage": 43.6,
   "miningTDR": 7.55,
   "miningAPR": 275.4605270845468,
   "miningAPY": 1323.3702388896272,
@@ -36,11 +36,11 @@
   "vaulting": {
     "count": 54,
     "eligibleBondCapital": 441516,
-    "valueInVaults": 249791.14689815225,
-    "bitcoinLocked": 5.34068503,
+    "valueInVaults": 251596.56742448435,
+    "bitcoinLocked": 5.34068278,
     "bitcoinTxnCount": 241,
     "epochEarnings": 24228.41119734623,
-    "argonBurnCapacity": 93698557.61421333
+    "argonBurnCapacity": 94375784.5748365
   },
   "bitcoinAPR": 142.45,
   "bitcoinAPY": 143.0373698613087
