@@ -311,6 +311,11 @@
       "clientOnly": false
     },
     {
+      "path": "/updates/mainnet-v184-released",
+      "canonicalPath": "/updates/mainnet-v184-released",
+      "clientOnly": false
+    },
+    {
       "path": "/updates/desktop-v293-released",
       "canonicalPath": "/updates/desktop-v293-released",
       "clientOnly": false
@@ -651,5 +656,5 @@
       "clientOnly": false
     }
   ],
-  "renderedAt": "2026-12-23T00:47:36.102Z"
+  "renderedAt": "2026-12-23T06:37:32.314Z"
 }
