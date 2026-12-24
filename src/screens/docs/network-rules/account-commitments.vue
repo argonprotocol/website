@@ -4,116 +4,118 @@
   <DocContent>
     <h2>Why the Network Uses Commitments</h2>
     <p>
-      Account Commitments let participants support Argon's growth by keeping their capital and earnings in the network.
-      In return, they can collect more of what they earn.
+      Argon is designed to grow rapidly, but it takes time to build an active market of buyers and sellers. The new
+      Argons the network issues each day are called its daily emissions. If those emissions grow much faster than
+      trading volume, selling even a small share of them can drive ARGN well below its target price.
     </p>
 
     <p>
-      Keeping earnings in Argon gives liquidity and trading activity time to grow, so the network can expand without
-      repeated setbacks from sales the early market can't absorb. Commitments work alongside
-      <DocLink to="/docs/network-rules/market-stabilizers">Stabilizer Pools</DocLink>
-      to build a market that can support more capital moving in and out.
+      Account Commitments encourage people to reinvest their earnings and plan withdrawals in advance. This helps bring
+      Argons to market more gradually, giving trading activity time to catch up.
     </p>
 
-    <h2>Choosing Your Commitment</h2>
+    <h3>How a Commitment Works</h3>
     <p>
-      Commitments aren't meant to last forever. They support Argon's growth toward a global stablecoin, and all account
-      commitments end when circulation reaches one trillion ARGN.
-    </p>
-
-    <h3>Exit Terms</h3>
-    <p>
-      An <strong>automatic exit</strong> ends your commitment when the total ARGN in circulation reaches a chosen
-      amount, called your circulation target. Choosing a target below one trillion ARGN allows an earlier exit.
+      An account commitment sets how much <a href="#withdrawing-funds">withdrawal notice</a> you agree to give before
+      sending ARGN or ARGNOT outside your account.
     </p>
 
     <p>
-      <strong>Withdrawal notice</strong> is the time you agree to wait after requesting a withdrawal, giving other
-      participants a chance to plan before funds leave the account. A withdrawal can be requested at any time, even
-      before the circulation target is reached.
-    </p>
-
-    <h3>Using Funds Within the Account</h3>
-    <p>
-      The agreed exit terms only apply when funds leave your account. Moving funds between your wallet and Mining Bot,
-      or into assets such as Bonds, Stakes, and Liquids, is allowed without restriction.
+      With a Basic account, you can send available funds without notice. Upgrading to Treasury gives you the option to
+      <a href="#how-commitments-affect-treasury-earnings">collect more of your earnings</a> by agreeing to give up to 90
+      days' notice.
     </p>
 
     <p>
-      At signup, you can also set funds aside for withdrawal and decide later whether to withdraw them or add them to
-      the commitment.
+      Registering as an Operator automatically sets your notice period to 365 days, replacing any shorter period you
+      chose in Treasury. This longer commitment reflects the ownership stake Operators can earn and their role as
+      stewards of the network's long-term growth.
     </p>
 
-    <h2>How Commitments Affect Earnings</h2>
+    <h3>Using Funds Within Your Account</h3>
     <p>
-      The longer the withdrawal notice and the higher the circulation target, the more of your earnings you can collect,
-      up to 100% with a full year's notice and a target of one trillion ARGN.
+      You can still buy Bonds, create Stakes, or open Bitcoin Liquids in Treasury without giving notice. If you run a
+      mining or vaulting operation, its linked wallets are part of your account, so you can move funds freely between
+      them and your main wallet.
     </p>
+
+    <p>Sending ARGN or ARGNOT to an unlinked wallet or to another chain, such as Ethereum, counts as a withdrawal.</p>
+
+    <aside class="my-8 rounded-lg border border-argon-200 bg-white/40 px-5 py-4">
+      <strong class="mb-1 block">Immediate Argonot Withdrawals <span class="font-light">(Coming Soon)</span></strong>
+      <p class="m-0!">
+        Today, the same notice period applies to both ARGN and ARGNOT. Soon, everyone will be able to withdraw available
+        ARGNOT immediately, regardless of their account's notice period.
+      </p>
+    </aside>
+
+    <h2>Withdrawing Funds</h2>
     <p>
-      The chart below lets you compare withdrawal notices and circulation targets, while the table shows how much of
-      ₳1,000 in earnings can be collected with each option.
-    </p>
-
-    <AccountCommitmentChart />
-
-    <h2>Changing Your Commitment</h2>
-    <p>
-      Your withdrawal notice and circulation target can both be increased at any time, and the new terms take effect
-      immediately. Reducing either term takes time: the withdrawal notice counts down to the new length if you shorten
-      it, or all the way to zero if you lower the circulation target or end the commitment.
+      You can request a withdrawal from your available wallet balance at any time. For funds invested in Bonds or
+      Stakes, you'll need to wait until they're released back to your wallet.
     </p>
 
     <p>
-      The example below shows how much of your earnings can be collected as a 365-day withdrawal notice counts down to
-      90 days over 275 days.
+      To give notice, select ARGN or ARGNOT in your wallet and choose Manage Withdrawals. Enter the amount you want to
+      set aside, then select Request Withdrawal to start the notice period.
     </p>
 
-    <div class="my-6 overflow-hidden rounded-lg border border-slate-300 bg-white/40">
-      <table class="m-0! w-full font-sans! text-sm!">
-        <caption class="px-3 pt-4 pb-3 text-left text-sm text-slate-600">
-          Changing withdrawal notice from 365 to 90 days, with a 1 trillion ARGN circulation target
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" class="px-3! py-3!">Day</th>
-            <th scope="col" class="px-3! py-3!">Withdrawal notice</th>
-            <th scope="col" class="px-3! py-3!">Earnings collected</th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="(point, index) in countdown" :key="point.day">
-            <tr v-if="index === countdown.length - 1">
-              <td colspan="3" class="border-y border-argon-200 bg-argon-50/50 px-3! py-3! text-center!">
-                <span class="block text-2xl font-bold tracking-[0.3em] text-argon-700" aria-hidden="true">•••</span>
-                <span class="block text-xs text-argon-700">Days 4–274</span>
-              </td>
-            </tr>
-            <tr>
-              <td class="px-3! py-3!">{{ point.day }}</td>
-              <td class="px-3! py-3!">{{ point.noticeFrames }} days</td>
-              <td class="px-3! py-3!">
-                {{ (point.shareParts / 10_000).toLocaleString("en-US", { maximumFractionDigits: 2 }) }}%
-              </td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Withdrawing Funds</h3>
     <p>
-      Any portion of your available wallet balance can be withdrawn, with your exit terms determining when funds can
-      leave your account (e.g., to another account or a chain like Ethereum). Those funds can be recommitted to your
-      account at any time while pending withdrawal.
+      You can send those funds once the notice period ends or use the Reinvest tab at any time to return them to your
+      available balance. Only the amount you set aside is held for withdrawal, so Operators can keep mining and vaulting
+      throughout the 365-day notice period.
     </p>
 
-    <p>Withdrawals don't change the percentage of earnings your account can collect.</p>
+    <aside class="my-8 rounded-lg border border-argon-200 bg-white/40 px-5 py-4">
+      <strong class="mb-1 block">
+        Daily ARGN Withdrawals for Operators <span class="font-light">(Coming Soon)</span>
+      </strong>
+      <p class="m-0!">
+        Soon, each Operator will be able to withdraw a pro rata share of a daily ARGN allowance without waiting 365
+        days. As prices and network conditions change, the network will raise or lower that allowance to match available
+        trading liquidity.
+      </p>
+    </aside>
+
+    <h2>How Commitments Affect Treasury Earnings</h2>
+    <p>
+      As a Treasury user, you can choose a withdrawal notice period of up to 90 days. Each additional day increases the
+      share of Treasury earnings you can collect by the same amount, from 50% with no notice to 100% at 90 days.
+    </p>
+
+    <p>
+      Your share depends on the notice period in effect when you collect. Withdrawing funds doesn't change that period.
+      Operators already qualify for 100% of their Treasury earnings with their 365-day commitment.
+    </p>
+
+    <p>
+      Suppose you've earned ₳100 on your Argon Bonds. With 45 days' notice, you collect ₳75 and the remaining ₳25 goes
+      back to the Treasury's reward reserves. With 90 days' notice, you can collect and reinvest the full ₳100 right
+      away.
+    </p>
+
+    <h2>Changing or Ending Your Commitment</h2>
+    <p>
+      To set or change your Treasury commitment, open Network Commitment from the account menu in Argon Desktop. Choose
+      your notice period or select 0 days to end your commitment, then select Save Commitment.
+    </p>
+
+    <p>
+      A longer notice period takes effect immediately. If you shorten it, your share of Treasury earnings decreases as
+      your notice period counts down to the new setting. For example, reducing your notice from 90 days to 30 takes 60
+      days, while reducing it to zero takes the full 90 days.
+    </p>
+
+    <p>
+      Operators can't shorten or end their commitment while registered. All account commitments end automatically when
+      circulation reaches one trillion ARGN.
+    </p>
 
     <h2>Withdrawing Your Initial Investment Early <span class="font-light">(Coming Soon)</span></h2>
     <p>
-      When you commit your account, you can recoup your initial investment and bypass your exit terms by forfeiting the
-      earnings you've made on your account (or a proportional amount for a partial withdrawal). This gives you a way out
-      if something important comes up in life.
+      An upcoming update will let everyone with a commitment, including Operators, withdraw all or part of their initial
+      investment without giving notice. You'll give up all of your account's earnings if you withdraw the full amount,
+      or half of those earnings if you withdraw half. Until then, your usual notice period applies.
     </p>
   </DocContent>
 </template>
@@ -121,17 +123,4 @@
 <script setup lang="ts">
 import DocContent from "@/screens/docs/DocContent.vue";
 import DocHeader from "@/screens/docs/DocHeader.vue";
-import DocLink from "@/screens/docs/DocLink.vue";
-import AccountCommitmentChart from "@/components/AccountCommitmentChart.vue";
-import Data from "@/lib/Data";
-import { earningsShareParts, maxNoticeFrames, programExitCirculation } from "@/lib/accountCommitmentRewards";
-
-const countdown = [0, 1, 2, 3, 275].map((day) => {
-  const noticeFrames = maxNoticeFrames - day;
-  return {
-    day,
-    noticeFrames,
-    shareParts: earningsShareParts(noticeFrames, programExitCirculation, Data.basics.microgonsInCirculation.total),
-  };
-});
 </script>
