@@ -2,8 +2,19 @@
   "publication": "Argon Network",
   "publicationUrl": "https://argonnetwork.substack.com/",
   "subscribeUrl": "https://argonnetwork.substack.com/subscribe",
-  "generatedAt": "2026-12-31T03:45:19.746Z",
+  "generatedAt": "2026-12-31T11:37:55.139Z",
   "items": [
+    {
+      "id": "mainnet-v185-released",
+      "title": "Mainnet v1.8.5 Released",
+      "summary": "allow ratcheting and other actions for 'paydown' liquids",
+      "url": "https://argonnetwork.substack.com/p/mainnet-v185-released",
+      "publishedAt": "2026-12-31T02:28:00.000Z",
+      "author": "Blake Byrnes",
+      "imageUrl": "https://substackcdn.com/image/fetch/$s_!IFxa!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Faee51723-0aa1-4cd0-9c29-718de9390ec6_202x202.png",
+      "categories": [],
+      "contentHtml": "<ul><li><p>allow ratcheting and other actions for 'paydown' liquids</p></li><li><p>fix notebook issues and allow recovery from a failed audit</p></li></ul>"
+    },
     {
       "id": "mainnet-v184-released",
       "title": "Mainnet v1.8.4 Released",
@@ -147,8 +158,7 @@
         "summary": "Highlights include:",
         "tags": [],
         "wordCount": 95
-      },
-      "imageUrl": "https://substackcdn.com/image/fetch/$s_!IFxa!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Faee51723-0aa1-4cd0-9c29-718de9390ec6_202x202.png"
+      }
     },
     {
       "id": "desktop-v260-released",
