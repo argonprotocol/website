@@ -1,30 +1,30 @@
 {
-  "lastUpdatedAt": "2026-12-31T19:02:39.048Z",
-  "currentBlockNumber": 1068253,
+  "lastUpdatedAt": "2027-01-01T00:13:48.980Z",
+  "currentBlockNumber": 1068564,
   "activeArgonotStakes": 942733,
   "treasuryRewardsPoolMicrogons": "871838266387n",
   "baseMicrogonsMinedPerBlock": "3750000n",
   "baseMicronotsMinedPerBlock": "3750000n",
   "microgonsInCirculation": {
-    "fromBitcoin": "208486418169n",
-    "fromMining": "2076316927384n",
-    "total": "2284803345553n"
+    "fromBitcoin": "208486312739n",
+    "fromMining": "2077483177384n",
+    "total": "2285969490123n"
   },
-  "micronotsInCirculation": "2649541812898n",
+  "micronotsInCirculation": "2650708062898n",
   "usdForArgon": 0.561,
   "usdTargetForArgon": 1.067,
-  "usdForArgonot": 0.885,
-  "usdForBtc": 49079.015,
-  "totalMarketValueUsd": 4782729.442205404,
-  "restabilizationLeverage": 43.1,
-  "miningTDR": 7.27,
-  "miningAPR": 265.4251384147307,
-  "miningAPY": 1196.40651033338,
+  "usdForArgonot": 0.848,
+  "usdForBtc": 49344.629,
+  "totalMarketValueUsd": 4686928.686852531,
+  "restabilizationLeverage": 43.3,
+  "miningTDR": 6.69,
+  "miningAPR": 244.13988407298802,
+  "miningAPY": 962.5073703591175,
   "mining": {
     "activeSeatCount": 129,
     "nextEpochSeatCount": 107,
     "activeBidCostsUsd": 90580.26668601493,
-    "activeBlockRewardsUsd": 104196.66850012858,
+    "activeBlockRewardsUsd": 103104.7275575193,
     "currentMicronotsForBid": "1060021503n",
     "baseMicrogonRewardsPerBlock": "3749999n",
     "baseMicronotRewardsPerBlock": "3749999n"
@@ -36,12 +36,12 @@
   "vaulting": {
     "count": 54,
     "eligibleBondCapital": 441516,
-    "valueInVaults": 261981.93322713126,
-    "bitcoinLocked": 5.33796163,
+    "valueInVaults": 263399.6809466852,
+    "bitcoinLocked": 5.33795981,
     "bitcoinTxnCount": 241,
     "epochEarnings": 24205.713388824453,
-    "argonBurnCapacity": 98363422.27113883
+    "argonBurnCapacity": 98895728.12862529
   },
-  "bitcoinAPR": 147.63,
-  "bitcoinAPY": 148.2491952059319
+  "bitcoinAPR": 167.2,
+  "bitcoinAPY": 168.6544855691963
 }
